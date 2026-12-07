@@ -816,11 +816,14 @@ export class PermissionBroker {
       closeSync(handle);
       handle = undefined;
       renameSync(temporary, this.stateFile);
-      const directoryHandle = openSync(directory, "r");
-      try {
-        fsyncSync(directoryHandle);
-      } finally {
-        closeSync(directoryHandle);
+      // Windows 不支持目录 fsync；文件句柄已 fsync，跳过目录同步。
+      if (process.platform !== "win32") {
+        const directoryHandle = openSync(directory, "r");
+        try {
+          fsyncSync(directoryHandle);
+        } finally {
+          closeSync(directoryHandle);
+        }
       }
     } catch (error) {
       if (handle !== undefined) {

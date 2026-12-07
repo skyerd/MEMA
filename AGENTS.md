@@ -7,7 +7,7 @@
 ## 1. 先确认事实口径
 
 - 技术栈：Node.js `>=22.11.0`、TypeScript ESM（NodeNext）、Ajv、`node:test` 经 `tsx` 运行；参考 Shell 是零依赖 HTML/CSS/JavaScript。
-- `docs/DESIGN_COMPLETE.md`、`docs/M2_PROGRESS.md` 和 `docs/M4_AI_DEVELOPMENT.md` 记录的当前注册规模是 **437 项测试**；38、185、209、314、327、371、383、384、386、400、404 等数字是历史阶段，不是删除新增测试的理由。本快照已在 Windows 上实测全量 437 项（通过 363、失败 74，平台差异见 `docs/KNOWN_LIMITS.md`），Ubuntu CI 仍为 Not Run；每次变更仍须记录自己实际运行的数量。
+- `docs/DESIGN_COMPLETE.md`、`docs/M2_PROGRESS.md` 和 `docs/M4_AI_DEVELOPMENT.md` 记录的当前注册规模是 **437 项测试**；38、185、209、314、327、371、383、384、386、400、404 等数字是历史阶段，不是删除新增测试的理由。本快照已在 Windows 上实测全量 437 项（通过 427、跳过 10，均为路线 A 不支持的 Unix socket 正向用例），Linux/WSL2 与远端 CI 仍为 Not Run；每次变更仍须记录自己实际运行的数量。
 - Gate-D Go **仅限无任意代码的声明式插件渠道**。Native/Worker 任意代码渠道仍关闭；当前环境没有被证明具备 Linux hardened-os、真实设备、真实 Provider 或旧宿主生产兼容能力。
 - 参考 Shell 不是网页端 IDE，不是多用户 SaaS，也不是安全沙箱。仓库没有 Playwright、可访问性自动扫描或性能 CI；托管 CI 配置已提供，但远端执行结果为 Not Run，这些都不得以“已通过”写入证据。
 - 文档中的“设计完成”不表示代码已实现，“模块测试通过”不表示生产发布门禁通过，“Not Run”不得改写为“通过”。

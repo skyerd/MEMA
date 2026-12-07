@@ -90,7 +90,7 @@ test("使用者模式只落声明式插件，并写出工作区与安装清单",
     };
     assert.equal(workspace.product, "MEMA");
     assert.equal(workspace.mode, "user");
-    assert.ok(workspace.packages.every((item) => item.path.startsWith("packages/")));
+    assert.ok(workspace.packages.every((item) => item.path.replaceAll("\\", "/").startsWith("packages/")));
 
     const installFile = JSON.parse(
       await readFile(join(target, ".mema", "install.json"), "utf8")

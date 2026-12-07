@@ -20,6 +20,11 @@ import { delay, expectCodeOf, LocalApiHarness } from "./local-api-helpers.js";
 
 const ADMIN = { kind: "host-admin" as const, id: "host-admin" };
 
+// 路线 A：Windows 原生不支持 Unix socket，只支持 WSL2；POSIX 正向用例在 win32 显式跳过，
+// win32 的失败关闭负向用例仍必须执行。
+const POSIX_SKIP =
+  process.platform === "win32" ? "Windows 原生按路线 A 不支持 Unix socket；请在 WSL2 运行" : false;
+
 function adminHarness(
   handlers: Record<string, ConstructorParameters<typeof LocalApiServer>[0]> | Record<string, never> = {}
 ) {
@@ -36,7 +41,7 @@ function adminHarness(
   ]);
 }
 
-test("本地 API 完成 peer+ticket 握手，socket 为 0600、目录为 0700", async () => {
+test("本地 API 完成 peer+ticket 握手，socket 为 0600、目录为 0700", { skip: POSIX_SKIP }, async () => {
   const h = adminHarness();
   await h.start();
   try {
@@ -66,7 +71,7 @@ test("本地 API 完成 peer+ticket 握手，socket 为 0600、目录为 0700", 
   }
 });
 
-test("错误 peer、错误 ticket、重放和跨 boot 全部拒绝", async () => {
+test("错误 peer、错误 ticket、重放和跨 boot 全部拒绝", { skip: POSIX_SKIP }, async () => {
   const wrongPeer = new LocalApiHarness(
     [{ channel: "host-admin", handlers: { "host.describe": async () => ({ ok: true }) }, acl: { allowedUids: [1000] } }],
     { peer: new FakePeerAuthenticator({ uid: 2000, gid: 2000 }) }
@@ -122,7 +127,7 @@ test("错误 peer、错误 ticket、重放和跨 boot 全部拒绝", async () =>
   }
 });
 
-test("未握手调用业务方法失败", async () => {
+test("未握手调用业务方法失败", { skip: POSIX_SKIP }, async () => {
   const h = adminHarness();
   await h.start();
   try {
@@ -146,7 +151,7 @@ test("未握手调用业务方法失败", async () => {
   }
 });
 
-test("session 内 requestId 同摘要共享、不同摘要拒绝，deadline 生效", async () => {
+test("session 内 requestId 同摘要共享、不同摘要拒绝，deadline 生效", { skip: POSIX_SKIP }, async () => {
   let calls = 0;
   const h = new LocalApiHarness([
     {
@@ -197,7 +202,7 @@ test("session 内 requestId 同摘要共享、不同摘要拒绝，deadline 生�
   }
 });
 
-test("Shell 与 AI Dev 在物理通道和静态白名单两层都不能越权", async () => {
+test("Shell 与 AI Dev 在物理通道和静态白名单两层都不能越权", { skip: POSIX_SKIP }, async () => {
   let shellGranted = false;
   let rootRead = false;
   const h = new LocalApiHarness([
@@ -264,7 +269,7 @@ test("Shell 与 AI Dev 在物理通道和静态白名单两层都不能越权", 
   }
 });
 
-test("Provider 每实例独立 listener，不能进入其他 Provider 或 Admin 通道", async () => {
+test("Provider 每实例独立 listener，不能进入其他 Provider 或 Admin 通道", { skip: POSIX_SKIP }, async () => {
   const providerHandler = async (
     params: Record<string, unknown>,
     context: { session: { providerInstanceId?: string } }
@@ -341,7 +346,7 @@ test("Provider 每实例独立 listener，不能进入其他 Provider 或 Admin 
   }
 });
 
-test("速率、pending、session 数和帧上限有界", async () => {
+test("速率、pending、session 数和帧上限有界", { skip: POSIX_SKIP }, async () => {
   const rate = new LocalApiHarness([
     {
       channel: "host-admin",
@@ -438,7 +443,7 @@ test("速率、pending、session 数和帧上限有界", async () => {
   }
 });
 
-test("断连清理 session，审计失败时特权写不执行但撤销尽力执行", async () => {
+test("断连清理 session，审计失败时特权写不执行但撤销尽力执行", { skip: POSIX_SKIP }, async () => {
   const h = adminHarness();
   await h.start();
   try {
@@ -498,7 +503,7 @@ test("断连清理 session，审计失败时特权写不执行但撤销尽力执
   }
 });
 
-test("审计只记录摘要、不记录 ticket 或敏感参数", async () => {
+test("审计只记录摘要、不记录 ticket 或敏感参数", { skip: POSIX_SKIP }, async () => {
   const h = new LocalApiHarness([
     {
       channel: "host-admin",
@@ -569,38 +574,41 @@ test("没有可信 peer authenticator、Windows 无 DACL 和非 socket/symlink �
     await rm(dir, { recursive: true, force: true });
   }
 
-  const nonSocket = adminHarness();
-  await mkdir(join(nonSocket.dir, nonSocket.installationId), {
-    recursive: true,
-    mode: 0o700
-  });
-  await writeFile(nonSocket.endpoint("host-admin"), "not a socket");
-  try {
-    await assert.rejects(
-      () => nonSocket.server.start(),
-      (error) => expectCodeOf(error, "LOCAL_API_PERMISSIONS_INVALID")
-    );
-  } finally {
-    await nonSocket.close();
-  }
+  // 端点类型检查依赖 POSIX socket/symlink；Windows 原生会在平台守卫处先失败关闭。
+  if (process.platform !== "win32") {
+    const nonSocket = adminHarness();
+    await mkdir(join(nonSocket.dir, nonSocket.installationId), {
+      recursive: true,
+      mode: 0o700
+    });
+    await writeFile(nonSocket.endpoint("host-admin"), "not a socket");
+    try {
+      await assert.rejects(
+        () => nonSocket.server.start(),
+        (error) => expectCodeOf(error, "LOCAL_API_PERMISSIONS_INVALID")
+      );
+    } finally {
+      await nonSocket.close();
+    }
 
-  const symlinked = adminHarness();
-  await mkdir(join(symlinked.dir, symlinked.installationId), {
-    recursive: true,
-    mode: 0o700
-  });
-  await symlink("/tmp/insertall-local-api-target", symlinked.endpoint("host-admin"));
-  try {
-    await assert.rejects(
-      () => symlinked.server.start(),
-      (error) => expectCodeOf(error, "LOCAL_API_PERMISSIONS_INVALID")
-    );
-  } finally {
-    await symlinked.close();
+    const symlinked = adminHarness();
+    await mkdir(join(symlinked.dir, symlinked.installationId), {
+      recursive: true,
+      mode: 0o700
+    });
+    await symlink("/tmp/insertall-local-api-target", symlinked.endpoint("host-admin"));
+    try {
+      await assert.rejects(
+        () => symlinked.server.start(),
+        (error) => expectCodeOf(error, "LOCAL_API_PERMISSIONS_INVALID")
+      );
+    } finally {
+      await symlinked.close();
+    }
   }
 });
 
-test("撤销纪元变化立即使现有 session 失效", async () => {
+test("撤销纪元变化立即使现有 session 失效", { skip: POSIX_SKIP }, async () => {
   let epoch = 0;
   const h = new LocalApiHarness(
     [

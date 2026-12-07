@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { resolve } from "node:path";
 import { AiDevGateway } from "../packages/api/src/ai-dev-api.js";
 import { HostAdminGateway } from "../packages/api/src/host-admin.js";
 import {
@@ -87,7 +88,7 @@ test("Host Admin 与 AI Dev 使用不同调用者身份和方法白名单", asyn
     () => aiDev.assertWorkspacePath("/etc/passwd"),
     (error) => expectCode(error, "AI_DEV_WORKSPACE_VIOLATION")
   );
-  assert.equal(aiDev.assertWorkspacePath("plugins/demo"), "/tmp/insertall-ai-workspace/plugins/demo");
+  assert.equal(aiDev.assertWorkspacePath("plugins/demo"), resolve("/tmp/insertall-ai-workspace", "plugins/demo"));
 });
 
 test("Managed Compat 可准入，Native Compat 需要本机 host 信任和显式批准", () => {

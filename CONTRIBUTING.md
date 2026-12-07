@@ -19,7 +19,7 @@
    `npm run verify` 依次跑 typecheck、全量测试、契约快照校验、**文档基线校对**、插件作者全链路与构建；
    其中"文档基线校对"会用本次真实测试数去比对 `M2_PROGRESS`、`DESIGN_COMPLETE`、`CONTEXT_PACK`、
    `ROADMAP`、`M4_AI_DEVELOPMENT`、`AGENTS`、本文件里的"当前 N 项"，不一致即失败。
-   当前注册规模为 437 项测试；本快照已在 Windows 上实测全量 437 项（通过 363、失败 74），Ubuntu CI 仍为 Not Run。记录实际输出和已有失败，不能用历史数字代替本次执行。
+   当前注册规模为 437 项测试；本快照已在 Windows 上实测全量 437 项（通过 427、跳过 10），Linux/WSL2 与远端 CI 仍为 Not Run。记录实际输出和已有失败，不能用历史数字代替本次执行。
 5. 如果源码/测试目录突然为空或状态异常，立即停止；不得从 `dist` 批量恢复，不得以“修复环境”为由扩大任务范围。
 
 ## 2. 分支与 Pull Request

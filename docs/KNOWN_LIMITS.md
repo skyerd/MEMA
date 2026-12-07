@@ -10,6 +10,7 @@
 | 远程市场、账号与密钥托管 | 未实现 | 本地签名包 + TrustStore + RevocationList |
 | 真实 Provider、设备与旧宿主兼容 | 没有真实环境验收 | 使用模块级适配器和显式 Not Run 证据 |
 | 硬实时、持久闹钟、崩溃任务续跑 | 不提供 | 当前 Trigger 仅是进程内调度 |
+| Windows 原生运行 | 按路线 A 明确不支持：Local API 依赖 Unix socket，POSIX 权限位与目录 fsync 语义不同 | 使用 WSL2 或 Linux；Windows 原生只保留平台无关能力 |
 
 ## 声明式资源
 
@@ -67,4 +68,4 @@
 
 CI 配置存在不代表远端已经执行。浏览器矩阵、真实硬件、生产 OS 隔离、真实 Provider、故障注入全覆盖和性能门禁若没有实际输出，一律是 Not Run。
 
-2026-12-07 的 Windows 本地全量回归为 437 项中通过 363、失败 74：主要原因是目录 fsync 在 Windows 不受支持、Unix socket 正向测试、symlink 权限和 POSIX 路径断言。这是平台差异记录，不构成 Windows 原生支持声明；Ubuntu CI 仍未执行。
+2026-12-07 的 Windows 原生全量回归为 437 项中通过 427、跳过 10（Unix socket 正向用例）、失败 0。目录 fsync 在 Windows 改为跳过，POSIX 权限位与 symlink 断言只在 POSIX 生效。按路线 A，正式支持平台是 Linux/WSL2；Windows 原生 Local API 与 POSIX 权限语义明确不支持，不是待修缺陷；Ubuntu CI 仍未执行。

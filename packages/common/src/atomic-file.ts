@@ -8,6 +8,9 @@ export interface AtomicWriteOptions {
 }
 
 export async function fsyncDirectory(directory: string): Promise<void> {
+  // Windows 不支持对目录句柄 fsync，open(directory, "r") 会失败（EPERM）。
+  // 文件内容已由 handle.sync() 落盘，这里跳过目录同步而不是伪装成重命名失败。
+  if (process.platform === "win32") return;
   const handle = await open(directory, "r");
   try {
     await handle.sync();

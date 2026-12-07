@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { join, resolve } from "node:path";
 import { TaskScheduler } from "../packages/core/src/scheduler.js";
 import { DelegationBroker } from "../packages/core/src/delegation-broker.js";
 import { RevocationCoordinator } from "../packages/core/src/revocation-coordinator.js";
@@ -281,7 +282,7 @@ test("物理通道 installationId 拒绝 . 与 .. 逃逸", () => {
   }
   assert.equal(
     channelEndpointPath("/var/lib/insertall/root", "install-0001", "shell"),
-    "/var/lib/insertall/root/install-0001/shell.sock"
+    join(resolve("/var/lib/insertall/root"), "install-0001", "shell.sock")
   );
 });
 

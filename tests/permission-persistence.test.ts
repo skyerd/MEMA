@@ -137,7 +137,10 @@ test("持久授权保存次数、期限、撤销纪元与制品摘要，Token �
       sourceDigest: SOURCE_DIGEST
     });
     assert.equal(broker.getGrant(granted.id)?.remainingUses, 0);
-    assert.equal((await stat(stateFile)).mode & 0o777, 0o600);
+    // Windows 原生不提供 POSIX 权限位（路线 A）；POSIX 上仍必须为 0600。
+    if (process.platform !== "win32") {
+      assert.equal((await stat(stateFile)).mode & 0o777, 0o600);
+    }
     const raw = await readFile(stateFile, "utf8");
     assert.equal(raw.includes(token.tokenId), false);
     assert.equal(Object.hasOwn(JSON.parse(raw) as object, "capabilities"), false);

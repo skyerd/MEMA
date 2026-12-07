@@ -453,6 +453,8 @@ export class FileProxy {
   }
 
   private async syncParent(path: string): Promise<void> {
+    // Windows 不支持目录 fsync；文件句柄已 fsync，跳过目录同步。
+    if (process.platform === "win32") return;
     const handle = await open(dirname(path), "r");
     try {
       await handle.sync();

@@ -61,17 +61,22 @@ test("FileProxy 拒绝路径穿越、符号链接和越过配额", async () => {
     const outside = join(dir, "outside");
     await mkdir(workspace, { recursive: true });
     await mkdir(outside, { recursive: true });
-    await symlink(outside, join(workspace, "link"));
+    // 创建 symlink 在 Windows 需要额外权限（路线 A 不支持原生 Windows）；POSIX 上保留完整断言。
+    if (process.platform !== "win32") {
+      await symlink(outside, join(workspace, "link"));
+    }
     const proxy = proxyFor(workspace);
 
     await assert.rejects(
       () => proxy.read({ mountId: "workspace", path: "../outside/secret", maxBytes: 10 }),
       (error) => expectCode(error, "FILE_PATH_INVALID")
     );
-    await assert.rejects(
-      () => proxy.read({ mountId: "workspace", path: "link/secret", maxBytes: 10 }),
-      (error) => expectCode(error, "FILE_SYMLINK_DENIED")
-    );
+    if (process.platform !== "win32") {
+      await assert.rejects(
+        () => proxy.read({ mountId: "workspace", path: "link/secret", maxBytes: 10 }),
+        (error) => expectCode(error, "FILE_SYMLINK_DENIED")
+      );
+    }
     await assert.rejects(
       () =>
         proxy.write({

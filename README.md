@@ -94,6 +94,8 @@ npm run cli -- capabilities --catalog examples/catalog.local.json --profile exam
 
 插件导入、升级和移除后需要重启宿主；当前没有热加载。远程市场、账号、密钥托管、真实 Provider/设备、旧宿主生产兼容和 Linux hardened-os 尚未完成。完整边界见 `docs/KNOWN_LIMITS.md`。
 
+平台支持按路线 A：目标平台为 Linux/WSL2；Windows 原生 Local API 与 POSIX 权限语义明确不支持，只保留平台无关能力。Linux/WSL2 全量回归仍需在 CI 或真实环境中执行，当前为 Not Run。
+
 ## 文档
 
 - [插件开发指南](docs/PLUGIN_AUTHORING.md)
@@ -110,7 +112,7 @@ npm run cli -- capabilities --catalog examples/catalog.local.json --profile exam
 - [工作区约束](AGENTS.md)
 - [贡献与评审](CONTRIBUTING.md)
 
-当前注册 437 个顶层测试。2026-12-07 在 Windows 22.23.3 上执行全量回归：通过 363、失败 74，失败集中在目录 fsync、Unix socket、symlink 与 POSIX 路径断言等平台差异，不能据此声明 Windows 支持；Linux/Ubuntu 全量回归为 Not Run。CI 配置已提供，但远端执行、最新管理页浏览器验收、真实硬件和生产环境验收均未声明通过。
+当前注册 437 个顶层测试。2026-12-07 在 Windows 22.23.3 上执行全量回归：通过 427、跳过 10（win32 不支持的 Unix socket 正向用例）、失败 0。平台支持按路线 A：目标平台为 Linux/WSL2，Windows 原生不作为支持目标。Linux/Ubuntu 全量回归为 Not Run。CI 配置已提供，但远端执行、最新管理页浏览器验收、真实硬件和生产环境验收均未声明通过。
 
 ## 许可证
 

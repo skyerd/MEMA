@@ -5,6 +5,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { join, resolve } from "node:path";
 import { AiDevGateway } from "../packages/api/src/ai-dev-api.js";
 import { HostAdminGateway } from "../packages/api/src/host-admin.js";
 import {
@@ -108,7 +109,7 @@ test("Provider 只能访问自身通道最小方法", () => {
   );
   assert.equal(
     channelEndpointPath("/tmp/root", "inst", "provider", "provider-a"),
-    "/tmp/root/inst/provider-provider-a.sock"
+    join(resolve("/tmp/root"), "inst", "provider-provider-a.sock")
   );
   assert.throws(
     () => channelEndpointPath("/tmp/root", "inst", "provider", "../escape"),
