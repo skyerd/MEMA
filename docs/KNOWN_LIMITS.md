@@ -68,4 +68,4 @@
 
 CI 配置存在不代表远端已经执行。浏览器矩阵、真实硬件、生产 OS 隔离、真实 Provider、故障注入全覆盖和性能门禁若没有实际输出，一律是 Not Run。
 
-2026-12-07 的 Windows 原生全量回归为 437 项中通过 427、跳过 10（Unix socket 正向用例）、失败 0。目录 fsync 在 Windows 改为跳过，POSIX 权限位与 symlink 断言只在 POSIX 生效。按路线 A，正式支持平台是 Linux/WSL2；Windows 原生 Local API 与 POSIX 权限语义明确不支持，不是待修缺陷；Ubuntu CI 仍未执行。
+2026-12-07 的 Windows 原生全量回归为 437 项中通过 427、跳过 10（Unix socket 正向用例）、失败 0。目录 fsync 在 Windows 改为跳过，POSIX 权限位与 symlink 断言只在 POSIX 生效。按路线 A，目标平台是 Linux/WSL2；Windows 原生 Local API 与 POSIX 权限语义明确不支持，不是待修缺陷。Ubuntu 24.04 CI 已于 2026-12-07 实际通过（437/437，提交 `3039566`，Run https://github.com/skyerd/MEMA/actions/runs/47856787006）；分支保护尚未配置。

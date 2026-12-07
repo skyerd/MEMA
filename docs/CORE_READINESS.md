@@ -24,7 +24,7 @@
 | 10 | 布局与运维 | ✅ | `docs/WORKSPACE_LAYOUT.md`：`inbox/` 投放、`plugins/<id>/` 视图、`data/plugins/<id>/` 数据 | 宿主 |
 | 11 | 兼容性 | ✅ | `tests/compat-version.test.ts` 5 项：旧插件在新宿主、越界引用能力被拒、`x-` 元数据不改 `planDigest` | 宿主 |
 | 12 | 诊断 | ✅ | 稳定错误码表 `contracts/v1/errors.md`；`plugin test` 9 项检查，编译失败带 `(at #/resources/<id>/value/note)` | 宿主 |
-| 13 | 无人值守回归 | ⚠️ | 已提供 `.github/workflows/verify.yml`，但远端 CI 未实际执行；当前注册 437 项，2026-12-07 Windows 本地全量通过（427 通过、10 项 POSIX socket 用例按路线 A 跳过、0 失败），Ubuntu 全量回归仍为 Not Run | 宿主 |
+| 13 | 无人值守回归 | ✅ | `.github/workflows/verify.yml` 已在 Ubuntu 24.04 / Node 22.11.0 实际通过：437/437、0 失败，提交 `3039566`，Run https://github.com/skyerd/MEMA/actions/runs/47856787006 ；分支保护与必填检查尚未配置 | 宿主 |
 | 14 | 远程分发 | ❌ | 只有本地链路（pack → sign → add）。远程市场、密钥托管未做，见 `KNOWN_LIMITS.md` | — |
 | 15 | 数据配额 | ✅ | 单值 1 MiB；每插件默认 16 MiB 逻辑字节、1024 键；超限拒写并提供 `usage()`，见 `KNOWN_LIMITS.md` | 宿主 |
 
