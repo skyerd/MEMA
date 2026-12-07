@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.plugins.notifier",
+  "version": "0.1.0",
+  "kind": "plugin",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "本地通知插件",
+  "description": "监听笔记事件并维护本地通知记录。",
+  "requires": [
+    {
+      "id": "org.insertall.plugins.notes",
+      "version": "^0.1.0"
+    },
+    {
+      "id": "org.insertall.spec.notification",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.ui",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.runtime.local",
+      "version": "^1.0.0"
+    }
+  ],
+  "runtime": {
+    "id": "org.insertall.runtime.local",
+    "version": "^1.0.0"
+  },
+  "permissions": [
+    {
+      "action": "notification.read",
+      "resource": "capability/**",
+      "reason": "读取通知记录以展示给用户"
+    },
+    {
+      "action": "notification.write",
+      "resource": "capability/**",
+      "reason": "清理用户确认过的通知"
+    }
+  ],
+  "provides": {
+    "tools": [
+      {
+        "id": "org.insertall.plugins.notifier.clear",
+        "capabilityApi": "1.0",
+        "permission": "notification.write",
+        "interaction": "interactive",
+        "sideEffect": "write",
+        "idempotent": true,
+        "description": "清空本地通知记录"
+      }
+    ],
+    "resources": [
+      {
+        "id": "org.insertall.plugins.notifier.log",
+        "capabilityApi": "1.0",
+        "permission": "notification.read",
+        "description": "读取本地通知记录"
+      }
+    ],
+    "events": []
+  },
+  "contributes": {
+    "org.insertall.ui.feed@1": [
+      {
+        "id": "notifications",
+        "value": {
+          "title": "最近通知",
+          "view": {
+            "kind": "resource-list",
+            "resource": "org.insertall.plugins.notifier.log",
+            "emptyTitle": "暂时没有通知",
+            "emptyText": "笔记创建事件会出现在这里。",
+            "item": {
+              "title": "title",
+              "meta": "eventId"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "entry": {
+    "module": "src/index.js"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://insertall.dev/schemas/transaction-journal-1.json",
+  "title": "InsertAll Installation Transaction Journal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "txId",
+    "idempotencyKey",
+    "requestDigest",
+    "operation",
+    "baseGeneration",
+    "targetGeneration",
+    "expectedBaseSnapshotHash",
+    "state",
+    "lockfileDigest",
+    "artifactDigests",
+    "revocationEpoch",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "txId": { "type": "string", "minLength": 1 },
+    "idempotencyKey": { "type": "string", "minLength": 1 },
+    "requestDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "operation": { "enum": ["install", "upgrade", "rollback", "uninstall"] },
+    "baseGeneration": { "type": ["string", "null"] },
+    "targetGeneration": { "type": "string", "minLength": 1 },
+    "expectedBaseSnapshotHash": { "type": ["string", "null"] },
+    "state": {
+      "enum": [
+        "resolved",
+        "staged",
+        "verified",
+        "committed",
+        "activation-authorized",
+        "activating",
+        "active",
+        "rolling-back",
+        "rolled-back",
+        "quarantined",
+        "aborted",
+        "failed"
+      ]
+    },
+    "lockfileDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "artifactDigests": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+    },
+    "revocationEpoch": { "type": "integer", "minimum": 0 },
+    "activationAttemptId": { "type": "string" },
+    "error": { "type": "object" },
+    "createdAt": { "type": "string", "minLength": 1 },
+    "updatedAt": { "type": "string", "minLength": 1 }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "tools": {
+    "org.example.plugins.plugin-starter.greet": {
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "steps": [
+        {
+          "id": "message",
+          "kind": "transform",
+          "expression": {
+            "op": "concat",
+            "args": [
+              "Hello, ",
+              {
+                "var": "$input.name"
+              }
+            ]
+          }
+        }
+      ],
+      "output": {
+        "object": {
+          "message": {
+            "var": "$steps.message"
+          }
+        }
+      },
+      "timeoutMs": 1000
+    }
+  },
+  "resources": {}
+}

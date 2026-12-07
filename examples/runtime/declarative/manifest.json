@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.runtime.declarative",
+  "version": "1.0.0",
+  "kind": "runtime",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "声明式运行时",
+  "description": "在宿主进程内解释受限声明式能力图与 UI，不执行插件包内任意代码。"
+}

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>MEMA</title>
+    <link rel="stylesheet" href="./base.css" />
+    <link rel="stylesheet" href="./setup.css" />
+  </head>
+  <body>
+    <main class="stage">
+      <section class="window">
+        <!-- 1. 选择模式 -->
+        <div class="screen" data-screen="mode">
+          <header class="head">
+            <span class="mark" aria-hidden="true">M</span>
+            <h1 id="product">MEMA</h1>
+            <p class="version" id="version">0.1.0</p>
+          </header>
+
+          <div class="field">
+            <label for="root">安装位置</label>
+            <div class="field-row">
+              <input id="root" type="text" spellcheck="false" autocomplete="off" />
+              <button class="btn" type="button" data-browse="root">浏览</button>
+            </div>
+            <p class="hint" id="hint-root" hidden></p>
+          </div>
+
+          <div class="actions">
+            <div class="action">
+              <div class="action-text">
+                <h2>使用者</h2>
+                <p>安装后直接使用，按声明自动安装插件</p>
+              </div>
+              <button class="btn btn-primary" type="button" data-install="user">安装</button>
+            </div>
+
+            <div class="action">
+              <div class="action-text">
+                <h2>开发者</h2>
+                <p>附带协议、Schema 与示例，用于开发插件</p>
+              </div>
+              <button class="btn" type="button" data-next="developer">继续</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 开发者内容选择 -->
+        <div class="screen" data-screen="developer" hidden>
+          <div class="screen-bar">
+            <button class="link" type="button" data-back="mode">← 返回</button>
+          </div>
+
+          <h1 class="screen-title">选择内容</h1>
+
+          <div class="field">
+            <label for="root-dev">安装位置</label>
+            <div class="field-row">
+              <input id="root-dev" type="text" spellcheck="false" autocomplete="off" />
+              <button class="btn" type="button" data-browse="root-dev">浏览</button>
+            </div>
+            <p class="hint" id="hint-root-dev" hidden></p>
+          </div>
+
+          <div class="options" id="protocols"></div>
+
+          <div class="actions actions-end">
+            <button class="btn btn-primary" type="button" data-install="developer">安装</button>
+          </div>
+        </div>
+
+        <!-- 3. 安装中 -->
+        <div class="screen" data-screen="progress" hidden>
+          <div class="progress">
+            <h1>正在安装</h1>
+            <p id="progress-step">创建目录</p>
+            <div class="bar"><span id="bar-fill"></span></div>
+          </div>
+        </div>
+
+        <!-- 4. 完成 -->
+        <div class="screen" data-screen="done" hidden>
+          <div class="done">
+            <h1>安装完成</h1>
+            <p class="path" id="done-path"></p>
+            <div class="done-actions">
+              <a class="btn btn-primary" href="/">打开 MEMA</a>
+              <a class="btn" href="./manage.html">安装管理</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./setup.js" type="module"></script>
+  </body>
+</html>

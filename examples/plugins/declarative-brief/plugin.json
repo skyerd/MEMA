@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "tools": {
+    "org.example.plugins.declarative-brief.render": {
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string" }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "steps": [
+        {
+          "id": "summary",
+          "kind": "resource.read",
+          "resourceId": "org.insertall.plugins.tasks.summary",
+          "resource": ""
+        },
+        {
+          "id": "text",
+          "kind": "prompt.render",
+          "template": "templates/brief.txt",
+          "vars": {
+            "date": { "var": "$steps.summary.date" },
+            "open": { "var": "$steps.summary.open" },
+            "done": { "var": "$steps.summary.done" },
+            "dueToday": { "var": "$steps.summary.dueToday" },
+            "overdue": { "var": "$steps.summary.overdue" }
+          }
+        }
+      ],
+      "output": {
+        "object": {
+          "text": { "var": "$steps.text" }
+        }
+      },
+      "timeoutMs": 2000,
+      "idempotency": "forbidden"
+    }
+  },
+  "resources": {}
+}

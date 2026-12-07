@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.runtime.local",
+  "version": "1.0.0",
+  "kind": "runtime",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "受信任本地运行时",
+  "description": "在宿主进程内运行受信任 JavaScript 插件的开发运行时。"
+}

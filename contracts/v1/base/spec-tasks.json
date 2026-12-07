@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.spec.tasks",
+  "version": "1.0.0",
+  "kind": "spec",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "任务能力规范",
+  "description": "定义一个任务/待办领域所需的读写权限，供第三方声明式插件组合。",
+  "requires": [
+    {
+      "id": "org.insertall.spec.tool",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.event",
+      "version": "^1.0.0"
+    }
+  ],
+  "defines": {
+    "permissions": [
+      {
+        "action": "tasks.read",
+        "description": "读取任务列表与统计",
+        "risk": "low",
+        "defaultConfirmation": "allow_session"
+      },
+      {
+        "action": "tasks.write",
+        "description": "创建、完成、重开或删除任务",
+        "risk": "medium",
+        "defaultConfirmation": "allow_once"
+      }
+    ],
+    "events": [],
+    "extensionPoints": []
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "tools": [
+    {
+      "id": "org.example.providers.notes.create",
+      "capabilityApi": "1.0",
+      "permission": "notes.write",
+      "sideEffect": "write",
+      "idempotent": false,
+      "packageId": "org.example.providers.notes",
+      "packageVersion": "0.1.0"
+    }
+  ],
+  "resources": [
+    {
+      "id": "org.example.providers.notes.list",
+      "capabilityApi": "1.0",
+      "permission": "notes.read",
+      "packageId": "org.example.providers.notes",
+      "packageVersion": "0.1.0"
+    }
+  ],
+  "events": [
+    {
+      "id": "org.example.providers.notes.created",
+      "capabilityApi": "1.0",
+      "packageId": "org.example.providers.notes",
+      "packageVersion": "0.1.0"
+    }
+  ]
+}

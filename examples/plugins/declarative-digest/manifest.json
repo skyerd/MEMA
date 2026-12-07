@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.plugins.declarative-digest",
+  "version": "0.1.0",
+  "kind": "plugin",
+  "publisher": "org.example",
+  "coreApi": "1.0",
+  "displayName": "每日摘要（声明式）",
+  "description": "无任意代码的声明式插件：读取已有笔记，渲染摘要模板，并通过声明式 Tool 生成通知。",
+  "requires": [
+    {
+      "id": "org.insertall.runtime.declarative",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.plugins.notes",
+      "version": "^0.1.0"
+    },
+    {
+      "id": "org.insertall.spec.notification",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.ui",
+      "version": "^1.0.0"
+    }
+  ],
+  "runtime": {
+    "id": "org.insertall.runtime.declarative",
+    "version": "^1.0.0"
+  },
+  "entry": {
+    "module": "plugin.json",
+    "format": "insertall-declarative-v1"
+  },
+  "permissions": [
+    {
+      "action": "notes.read",
+      "resource": "capability/**",
+      "reason": "读取已有笔记用于汇总"
+    },
+    {
+      "action": "notification.write",
+      "resource": "capability/**",
+      "reason": "生成并记录摘要通知"
+    },
+    {
+      "action": "event.subscribe",
+      "resource": "event/**",
+      "reason": "订阅笔记创建事件以自动生成摘要"
+    }
+  ],
+  "provides": {
+    "tools": [
+      {
+        "id": "org.example.plugins.declarative-digest.run",
+        "capabilityApi": "1.0",
+        "permission": "notification.write",
+        "interaction": "long-running",
+        "sideEffect": "external",
+        "idempotent": true,
+        "description": "读取笔记、渲染摘要并生成通知"
+      },
+      {
+        "id": "org.example.plugins.declarative-digest.notify",
+        "capabilityApi": "1.0",
+        "permission": "notification.write",
+        "interaction": "interactive",
+        "sideEffect": "none",
+        "idempotent": true,
+        "description": "声明式通知构造步骤"
+      }
+    ],
+    "resources": [
+      {
+        "id": "org.example.plugins.declarative-digest.recent",
+        "capabilityApi": "1.0",
+        "permission": "notes.read",
+        "description": "最近生成的摘要"
+      }
+    ],
+    "events": []
+  },
+  "contributes": {
+    "org.insertall.ui.feed@1": [
+      {
+        "id": "digest",
+        "priority": 20,
+        "value": {
+          "title": "每日摘要",
+          "view": {
+            "kind": "resource-list",
+            "resource": "org.example.plugins.declarative-digest.recent",
+            "emptyTitle": "还没有摘要",
+            "emptyText": "创建笔记后会自动生成摘要。",
+            "item": {
+              "title": "title",
+              "meta": "status"
+            }
+          },
+          "actions": [
+            {
+              "kind": "prompt-form",
+              "id": "run",
+              "label": "立即生成摘要",
+              "tool": "org.example.plugins.declarative-digest.run",
+              "fields": [
+                {
+                  "name": "note",
+                  "label": "可选筛选",
+                  "type": "text",
+                  "required": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

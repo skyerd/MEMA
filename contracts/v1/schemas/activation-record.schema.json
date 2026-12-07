@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://insertall.dev/schemas/activation-record-1.json",
+  "title": "InsertAll Generation Activation Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generationId",
+    "attemptId",
+    "lockfileDigest",
+    "snapshotHash",
+    "trustPolicyDigest",
+    "revocationSnapshots",
+    "authorizedAt"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "generationId": { "type": "string", "minLength": 1 },
+    "attemptId": { "type": "string", "minLength": 1 },
+    "lockfileDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "snapshotHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "trustPolicyDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "revocationSnapshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["listId", "sequence"],
+        "properties": {
+          "listId": { "type": "string", "minLength": 1 },
+          "issuerKeyId": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "sequence": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "authorizedAt": { "type": "string", "minLength": 1 }
+  }
+}

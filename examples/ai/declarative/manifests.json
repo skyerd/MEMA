@@ -1,0 +1,86 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "org.example.providers.notes",
+    "version": "0.1.0",
+    "kind": "plugin",
+    "publisher": "org.example",
+    "coreApi": "1.0",
+    "displayName": "笔记只读提供方",
+    "description": "为 AI 示例声明式插件提供笔记列表资源。",
+    "runtime": {
+      "id": "org.insertall.runtime.local",
+      "version": "^1.0.0"
+    },
+    "entry": {
+      "module": "src/index.js"
+    },
+    "permissions": [
+      {
+        "action": "notes.read",
+        "resource": "capability/**",
+        "reason": "读取笔记列表"
+      }
+    ],
+    "provides": {
+      "tools": [
+        {
+          "id": "org.example.providers.notes.create",
+          "capabilityApi": "1.0",
+          "permission": "notes.write",
+          "interaction": "interactive",
+          "sideEffect": "write",
+          "idempotent": false,
+          "description": "创建笔记"
+        }
+      ],
+      "resources": [
+        {
+          "id": "org.example.providers.notes.list",
+          "capabilityApi": "1.0",
+          "permission": "notes.read",
+          "description": "笔记列表"
+        }
+      ],
+      "events": [
+        {
+          "id": "org.example.providers.notes.created",
+          "capabilityApi": "1.0",
+          "description": "笔记创建事件"
+        }
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "org.example.providers.unrelated",
+    "version": "0.1.0",
+    "kind": "plugin",
+    "publisher": "org.example",
+    "coreApi": "1.0",
+    "displayName": "未被 Profile 选择的提供方",
+    "description": "用于证明 AI 上下文不会暴露未选中包。",
+    "runtime": {
+      "id": "org.insertall.runtime.local",
+      "version": "^1.0.0"
+    },
+    "entry": {
+      "module": "src/index.js"
+    },
+    "provides": {
+      "tools": [
+        {
+          "id": "org.example.providers.unrelated.secret",
+          "capabilityApi": "1.0",
+          "permission": "unrelated.read",
+          "interaction": "interactive",
+          "sideEffect": "read",
+          "idempotent": true,
+          "description": "不应出现在上下文中的能力"
+        }
+      ],
+      "resources": [],
+      "events": []
+    }
+  }
+]

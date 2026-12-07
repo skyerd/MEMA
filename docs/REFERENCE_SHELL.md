@@ -1,0 +1,91 @@
+# 参考宿主
+
+参考宿主是开发者基板中的可替换部分，不是核心。它只监听 `127.0.0.1`，用于本地开发和展示。
+
+## 启动
+
+```bash
+npm run shell
+```
+
+默认地址：`http://127.0.0.1:4173`
+
+## 设计边界
+
+- Shell 不直接访问插件对象；
+- Shell 通过 Core 的 Host API 读取 Resource 和调用 Tool；
+- 页面视图来自 `ui.sidebar` 和 `ui.feed` 扩展点；
+- 插件贡献只提供声明式视图描述，不注入脚本；
+- 插件 UI 不能伪造 Core 授权界面；
+- 高风险授权必须使用可信路径，不能依赖可替换 Shell。
+
+## UI 贡献格式
+
+侧边栏示例：
+
+```json
+{
+  "title": "笔记",
+  "icon": "note",
+  "view": {
+    "kind": "resource-list",
+    "resource": "org.example.plugins.notes.list",
+    "item": {
+      "title": "title",
+      "meta": "createdAt"
+    }
+  },
+  "actions": [
+    {
+      "kind": "prompt-form",
+      "label": "新建笔记",
+      "tool": "org.example.plugins.notes.create",
+      "fields": [
+        {
+          "name": "title",
+          "label": "笔记标题",
+          "type": "text",
+          "required": true
+        }
+      ]
+    }
+  ]
+}
+```
+
+当前参考宿主支持：
+
+- `resource-list` 视图；
+- 字符串字段和日期字段；
+- `prompt-form` 操作；
+- 文本输入；
+- SSE 事件实时刷新。
+
+这只是参考实现。定制宿主可以重写渲染方式，但必须继续遵守公共 UI Slot 和 Host API 契约。
+
+## 本地 API
+
+| 接口 | 方法 | 功能 |
+| --- | --- | --- |
+| `/api/bootstrap` | GET | Profile、包、能力、UI Slot |
+| `/api/shell/session` | GET | 获取本次服务启动的 CSRF Token |
+| `/api/resource` | GET | 通过 Core 读取 Resource |
+| `/api/tool` | POST | 通过 Core 调用 Tool |
+| `/api/events` | GET | SSE 事件流 |
+| `/api/plugins` | GET | 已安装插件及详情 |
+| `/api/plugins/prepare` | POST | 上传本地包并预检验签、权限和发布者 |
+| `/api/plugins/import` | POST | 使用预检 Token 确认导入 |
+| `/api/plugins/remove` | POST | 移除指定插件 |
+
+页面应使用 `apps/shell/public/request.js` 的 `shellFetch`，不要自行拼写请求头。写请求必须满足：
+
+- 请求 Host 和绝对 URI 指向实际回环服务，默认端口按 URL 规范处理；
+- `Origin` 与当前服务精确同源，存在 `Sec-Fetch-Site` 时必须为 `same-origin`；
+- JSON 写请求使用 `application/json`；
+- 带 `/api/shell/session` 返回的 `x-mema-csrf`；服务重启后需重新获取。
+
+服务不开放跨域访问，不绑定非回环地址，不接受任意资源路径。静态前端统一使用 ES Module，插件文本通过 DOM 文本节点渲染，不注入插件脚本。插件导入、升级和移除后需要重启宿主。
+
+## 限制
+
+参考宿主的开发配方仍使用受信任本地运行时，不构成安全沙箱。它不能部署为多用户服务，也不能替代生产授权与 OS 隔离。Managed 模式必须通过受管插件库接口，不能直写插件目录或库状态。最新管理页详情改动的浏览器矩阵为 Not Run。

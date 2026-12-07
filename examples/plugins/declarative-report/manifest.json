@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.plugins.declarative-report",
+  "version": "0.1.0",
+  "kind": "plugin",
+  "publisher": "org.example",
+  "coreApi": "1.0",
+  "displayName": "报告面板（声明式）",
+  "description": "无任意代码的声明式插件：读取自身静态 Resource，经受限表达式与模板生成报告，并通过声明式 UI Slot 展示。",
+  "requires": [
+    {
+      "id": "org.insertall.runtime.declarative",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.tool",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.notes",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.ui",
+      "version": "^1.0.0"
+    }
+  ],
+  "runtime": {
+    "id": "org.insertall.runtime.declarative",
+    "version": "^1.0.0"
+  },
+  "entry": {
+    "module": "plugin.json",
+    "format": "insertall-declarative-v1"
+  },
+  "permissions": [
+    {
+      "action": "notes.read",
+      "resource": "capability/**",
+      "reason": "读取自身声明式只读资源用于生成报告"
+    }
+  ],
+  "provides": {
+    "tools": [
+      {
+        "id": "org.example.plugins.declarative-report.build",
+        "capabilityApi": "1.0",
+        "permission": "notes.read",
+        "interaction": "interactive",
+        "sideEffect": "read",
+        "idempotent": true,
+        "description": "读取静态报告资源并渲染摘要"
+      }
+    ],
+    "resources": [
+      {
+        "id": "org.example.plugins.declarative-report.items",
+        "capabilityApi": "1.0",
+        "permission": "notes.read",
+        "description": "报告条目（静态只读数据）"
+      }
+    ],
+    "events": []
+  },
+  "contributes": {
+    "org.insertall.ui.feed@1": [
+      {
+        "id": "report",
+        "priority": 30,
+        "value": {
+          "title": "报告面板",
+          "view": {
+            "kind": "resource-list",
+            "resource": "org.example.plugins.declarative-report.items",
+            "emptyTitle": "暂无报告条目",
+            "emptyText": "报告资源为空。",
+            "item": {
+              "title": "title",
+              "meta": "status"
+            }
+          },
+          "actions": [
+            {
+              "kind": "prompt-form",
+              "id": "build",
+              "label": "生成报告",
+              "tool": "org.example.plugins.declarative-report.build",
+              "fields": []
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

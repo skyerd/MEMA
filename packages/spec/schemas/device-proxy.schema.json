@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://insertall.dev/schemas/device-proxy-1.json",
+  "title": "InsertAll DeviceProxy DeviceDescriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "deviceId",
+    "providerId",
+    "kind",
+    "displayName",
+    "revision",
+    "observedAt",
+    "properties",
+    "commands",
+    "lease"
+  ],
+  "properties": {
+    "deviceId": { "type": "string", "minLength": 1 },
+    "providerId": { "type": "string", "minLength": 1 },
+    "kind": { "type": "string", "minLength": 1 },
+    "displayName": { "type": "string", "minLength": 1 },
+    "revision": { "type": "string", "minLength": 1 },
+    "observedAt": { "type": "integer", "minimum": 0 },
+    "properties": { "type": "object" },
+    "secretProperties": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "commands": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/command" }
+    },
+    "lease": { "$ref": "#/$defs/lease" }
+  },
+  "$defs": {
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "schemaVersion",
+        "inputSchema",
+        "risk",
+        "sideEffect",
+        "idempotent",
+        "confirmation",
+        "leaseRequired",
+        "timeout",
+        "supportsOutcomeQuery"
+      ],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "schemaVersion": { "const": 1 },
+        "inputSchema": { "type": "object" },
+        "outputSchema": { "type": "object" },
+        "risk": { "enum": ["low", "medium", "high", "critical"] },
+        "sideEffect": { "enum": ["none", "read", "write", "external", "physical"] },
+        "idempotent": { "type": "boolean" },
+        "confirmation": { "enum": ["not_required", "allow_once"] },
+        "leaseRequired": { "type": "boolean" },
+        "timeout": { "$ref": "#/$defs/timeout" },
+        "supportsOutcomeQuery": { "type": "boolean" }
+      }
+    },
+    "timeout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minMs", "maxMs", "defaultMs"],
+      "properties": {
+        "minMs": { "type": "integer", "minimum": 1 },
+        "maxMs": { "type": "integer", "minimum": 1 },
+        "defaultMs": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported", "minTtlMs", "maxTtlMs", "defaultTtlMs", "fencingEnforced"],
+      "properties": {
+        "supported": { "type": "boolean" },
+        "minTtlMs": { "type": "integer", "minimum": 1 },
+        "maxTtlMs": { "type": "integer", "minimum": 1 },
+        "defaultTtlMs": { "type": "integer", "minimum": 1 },
+        "fencingEnforced": { "type": "boolean" }
+      }
+    }
+  }
+}

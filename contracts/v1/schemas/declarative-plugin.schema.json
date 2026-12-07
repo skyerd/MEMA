@@ -1,0 +1,646 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://insertall.dev/schemas/declarative-plugin-1.json",
+  "title": "InsertAll Declarative Plugin (plugin.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": true
+  },
+  "required": [
+    "schemaVersion",
+    "tools"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "tools": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/tool"
+      }
+    },
+    "resources": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/resource"
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/trigger"
+      }
+    }
+  },
+  "$defs": {
+    "jsonValue": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/jsonValue"
+          },
+          "maxItems": 1024
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(?!__proto__$|prototype$|constructor$)[A-Za-z_][A-Za-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/jsonValue"
+          },
+          "maxProperties": 256
+        }
+      ]
+    },
+    "expression": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "var"
+          ],
+          "properties": {
+            "var": {
+              "type": "string",
+              "pattern": "^(?:\\$(?:input|event|context)(?:\\.[A-Za-z_][A-Za-z0-9_]*)*|\\$steps\\.[A-Za-z_][A-Za-z0-9_-]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "get",
+            "path"
+          ],
+          "properties": {
+            "get": {
+              "$ref": "#/$defs/expression"
+            },
+            "path": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "pattern": "^(?!__proto__$|prototype$|constructor$)[A-Za-z_][A-Za-z0-9_]*$"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "args"
+          ],
+          "properties": {
+            "op": {
+              "enum": [
+                "eq",
+                "ne",
+                "lt",
+                "le",
+                "gt",
+                "ge",
+                "and",
+                "or",
+                "not",
+                "add",
+                "subtract",
+                "multiply",
+                "divide",
+                "modulo",
+                "concat",
+                "split",
+                "trim",
+                "lower",
+                "upper",
+                "length",
+                "first",
+                "last",
+                "coalesce"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/expression"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "object"
+          ],
+          "properties": {
+            "object": {
+              "type": "object",
+              "maxProperties": 256,
+              "propertyNames": {
+                "pattern": "^(?!__proto__$|prototype$|constructor$)[A-Za-z_][A-Za-z0-9_-]*$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/expression"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "array"
+          ],
+          "properties": {
+            "array": {
+              "type": "array",
+              "maxItems": 1024,
+              "items": {
+                "$ref": "#/$defs/expression"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "jsonSchema": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "step": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/stepConst"
+        },
+        {
+          "$ref": "#/$defs/stepToolInvoke"
+        },
+        {
+          "$ref": "#/$defs/stepResourceRead"
+        },
+        {
+          "$ref": "#/$defs/stepHttpRequest"
+        },
+        {
+          "$ref": "#/$defs/stepTransform"
+        },
+        {
+          "$ref": "#/$defs/stepPromptRender"
+        },
+        {
+          "$ref": "#/$defs/stepIf"
+        },
+        {
+          "$ref": "#/$defs/stepMap"
+        }
+      ]
+    },
+    "stepId": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+    },
+    "stepConst": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stepId"
+        },
+        "kind": {
+          "const": "const"
+        },
+        "value": {
+          "$ref": "#/$defs/jsonValue"
+        }
+      }
+    },
+    "stepToolInvoke": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "toolId",
+        "input"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stepId"
+        },
+        "kind": {
+          "const": "tool.invoke"
+        },
+        "toolId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "input": {
+          "$ref": "#/$defs/expression"
+        }
+      }
+    },
+    "stepResourceRead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "resourceId",
+        "resource"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stepId"
+        },
+        "kind": {
+          "const": "resource.read"
+        },
+        "resourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "resource": {
+          "$ref": "#/$defs/expression"
+        }
+      }
+    },
+    "stepHttpRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "origin",
+        "pathAndQuery",
+        "method"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stepId"
+        },
+        "kind": {
+          "const": "http.request"
+        },
+        "origin": {
+          "type": "string",
+          "pattern": "^https?://[^/?#@]+$"
+        },
+        "pathAndQuery": {
+          "$ref": "#/$defs/expression"
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+            "HEAD"
+          ]
+        }
+      }
+    },
+    "stepTransform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "expression"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stepId"
+        },
+        "kind": {
+          "const": "transform"
+        },
+        "expression": {
+          "$ref": "#/$defs/expression"
+        }
+      }
+    },
+    "stepPromptRender": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "template",
+        "vars"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stepId"
+        },
+        "kind": {
+          "const": "prompt.render"
+        },
+        "template": {
+          "type": "string",
+          "pattern": "^templates/[A-Za-z0-9][A-Za-z0-9._/-]*$"
+        },
+        "vars": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^(?!__proto__$|prototype$|constructor$)[A-Za-z_][A-Za-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/expression"
+          }
+        }
+      }
+    },
+    "stepIf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "when",
+        "then"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stepId"
+        },
+        "kind": {
+          "const": "if"
+        },
+        "when": {
+          "$ref": "#/$defs/expression"
+        },
+        "then": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "else": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "stepMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "over",
+        "as",
+        "steps"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stepId"
+        },
+        "kind": {
+          "const": "map"
+        },
+        "over": {
+          "$ref": "#/$defs/expression"
+        },
+        "as": {
+          "type": "string",
+          "pattern": "^(?!__proto__$|prototype$|constructor$)[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "inputSchema",
+        "outputSchema",
+        "steps",
+        "output"
+      ],
+      "properties": {
+        "inputSchema": {
+          "$ref": "#/$defs/jsonSchema"
+        },
+        "outputSchema": {
+          "$ref": "#/$defs/jsonSchema"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "output": {
+          "$ref": "#/$defs/expression"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "idempotency": {
+          "enum": [
+            "required",
+            "forbidden"
+          ]
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "permission": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$"
+        },
+        "schema": {
+          "$ref": "#/$defs/jsonSchema"
+        },
+        "value": {
+          "$ref": "#/$defs/jsonValue"
+        },
+        "read": {
+          "$ref": "#/$defs/resourceRead"
+        }
+      },
+      "not": {
+        "required": ["value", "read"]
+      }
+    },
+    "resourceRead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "output"],
+      "properties": {
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "output": { "$ref": "#/$defs/expression" },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "id",
+        "kind",
+        "tool",
+        "input",
+        "idempotencyKey",
+        "concurrency",
+        "queueLimit"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+        },
+        "kind": {
+          "enum": [
+            "event",
+            "schedule"
+          ]
+        },
+        "event": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "schedule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "filter": {
+          "$ref": "#/$defs/expression"
+        },
+        "tool": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "input": {
+          "$ref": "#/$defs/expression"
+        },
+        "idempotencyKey": {
+          "$ref": "#/$defs/expression"
+        },
+        "concurrency": {
+          "enum": [
+            "serial",
+            "latest",
+            "parallel"
+          ]
+        },
+        "queueLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "event"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "event"
+            ]
+          },
+          "else": {
+            "required": [
+              "schedule"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

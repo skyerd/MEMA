@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "name": "InsertAll Local Examples",
+  "packages": [
+    {
+      "id": "org.insertall.spec.tool",
+      "version": "1.1.0",
+      "kind": "spec",
+      "manifest": "specs/tool/manifest.json"
+    },
+    {
+      "id": "org.insertall.spec.event",
+      "version": "1.1.0",
+      "kind": "spec",
+      "manifest": "specs/event/manifest.json"
+    },
+    {
+      "id": "org.insertall.spec.ui",
+      "version": "1.0.0",
+      "kind": "spec",
+      "manifest": "specs/ui/manifest.json"
+    },
+    {
+      "id": "org.insertall.spec.notes",
+      "version": "1.0.0",
+      "kind": "spec",
+      "manifest": "specs/notes/manifest.json"
+    },
+    {
+      "id": "org.insertall.spec.notification",
+      "version": "1.0.0",
+      "kind": "spec",
+      "manifest": "specs/notification/manifest.json"
+    },
+    {
+      "id": "org.insertall.spec.tasks",
+      "version": "1.0.0",
+      "kind": "spec",
+      "manifest": "specs/tasks/manifest.json"
+    },
+    {
+      "id": "org.insertall.runtime.local",
+      "version": "1.0.0",
+      "kind": "runtime",
+      "manifest": "runtime/local/manifest.json"
+    },
+    {
+      "id": "org.insertall.runtime.declarative",
+      "version": "1.0.0",
+      "kind": "runtime",
+      "manifest": "runtime/declarative/manifest.json"
+    },
+    {
+      "id": "org.insertall.plugins.notes",
+      "version": "0.1.0",
+      "kind": "plugin",
+      "manifest": "plugins/notes/manifest.json",
+      "module": "plugins/notes/src/index.js"
+    },
+    {
+      "id": "org.insertall.plugins.notifier",
+      "version": "0.1.0",
+      "kind": "plugin",
+      "manifest": "plugins/notifier/manifest.json",
+      "module": "plugins/notifier/src/index.js"
+    },
+    {
+      "id": "org.insertall.plugins.tasks",
+      "version": "1.0.0",
+      "kind": "plugin",
+      "manifest": "../packages/domains/manifests/tasks.json",
+      "module": "../packages/domains/src/tasks.js"
+    },
+    {
+      "id": "org.example.plugins.declarative-brief",
+      "version": "0.1.0",
+      "kind": "plugin",
+      "manifest": "plugins/declarative-brief/manifest.json"
+    }
+  ]
+}

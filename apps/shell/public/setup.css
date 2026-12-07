@@ -1,0 +1,287 @@
+/* 安装器增量样式：窗口、按钮、行结构复用 base.css */
+
+.screen {
+  display: block;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+/* ---------- 路径 ---------- */
+
+.field {
+  padding: 0 36px 22px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+
+.field-row input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--btn-border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.field-row input:focus {
+  outline: none;
+  border-color: var(--text-dim);
+}
+
+.field-row input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.hint {
+  margin: 7px 0 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.hint[data-tone="error"] {
+  color: #d9534f;
+}
+
+@media (prefers-color-scheme: dark) {
+  .hint[data-tone="error"] {
+    color: #f2777a;
+  }
+}
+
+/* ---------- 开发者内容选择 ---------- */
+
+.screen-bar {
+  padding: 14px 36px 0;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.screen-title {
+  margin: 0;
+  padding: 20px 36px 18px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.options {
+  padding: 0 36px;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  cursor: pointer;
+}
+
+.option + .option::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+}
+
+.option input {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  accent-color: #52525b;
+  cursor: pointer;
+}
+
+.option-text {
+  min-width: 0;
+}
+
+.option-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.option-text span {
+  display: block;
+  margin-top: 1px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+.actions-end {
+  display: flex;
+  justify-content: flex-end;
+  padding: 18px 36px 28px;
+}
+
+/* ---------- 安装中 ---------- */
+
+.progress {
+  padding: 76px 36px 80px;
+  text-align: center;
+}
+
+.progress h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.progress p {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.bar {
+  height: 3px;
+  margin: 22px auto 0;
+  max-width: 320px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--text);
+  transition: width 220ms ease;
+}
+
+/* 写入期间用不确定进度，避免编造百分比 */
+.bar[data-busy="true"] span {
+  width: 40%;
+  animation: slide 1.05s ease-in-out infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+/* ---------- 完成 ---------- */
+
+.done {
+  padding: 64px 36px 42px;
+  text-align: center;
+}
+
+.done h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.done .path {
+  margin: 8px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  word-break: break-all;
+}
+
+.done-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .bar[data-busy="true"] span {
+    width: 100%;
+    animation: none;
+  }
+}
+
+@media (max-width: 560px) {
+  /* 行内按钮不跟着整行宽度走，否则会把路径输入框挤没 */
+  .field-row .btn {
+    width: auto;
+  }
+
+  .field,
+  .options {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .screen-bar {
+    padding: 12px 20px 0;
+  }
+
+  .screen-title {
+    padding: 16px 20px 12px;
+  }
+
+  .actions-end {
+    padding: 16px 20px 22px;
+  }
+
+  .actions-end .btn {
+    width: 100%;
+  }
+
+  .progress {
+    padding: 56px 20px 64px;
+  }
+
+  .done {
+    padding: 48px 20px 34px;
+  }
+
+  .done-actions {
+    flex-direction: column;
+  }
+
+  .done-actions .btn {
+    width: 100%;
+  }
+}

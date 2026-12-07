@@ -1,0 +1,113 @@
+/**
+ * 文件名: errors.ts
+ * 描述: 声明式运行时稳定错误码与结构化诊断。
+ */
+
+import { CoreError, toCoreError } from "../../common/src/errors.js";
+import type { SuggestedAction } from "../../common/src/errors.js";
+
+export const DECLARATIVE_ERROR_CODES = {
+  INVALID_PLUGIN: "DECLARATIVE_INVALID_PLUGIN",
+  INVALID_EXPRESSION: "DECLARATIVE_INVALID_EXPRESSION",
+  UNSAFE_PROPERTY: "DECLARATIVE_UNSAFE_PROPERTY",
+  UNKNOWN_OPERATOR: "DECLARATIVE_UNKNOWN_OPERATOR",
+  INVALID_OPERAND: "DECLARATIVE_INVALID_OPERAND",
+  NON_FINITE_NUMBER: "DECLARATIVE_NON_FINITE_NUMBER",
+  DIVIDE_BY_ZERO: "DECLARATIVE_DIVIDE_BY_ZERO",
+  BUDGET_EXCEEDED: "DECLARATIVE_BUDGET_EXCEEDED",
+  INVALID_JSON: "DECLARATIVE_INVALID_JSON",
+  UNKNOWN_STEP_REFERENCE: "DECLARATIVE_UNKNOWN_STEP_REFERENCE",
+  STEP_REFERENCE_ORDER: "DECLARATIVE_STEP_REFERENCE_ORDER",
+  DUPLICATE_STEP_ID: "DECLARATIVE_DUPLICATE_STEP_ID",
+  UNKNOWN_TOOL: "DECLARATIVE_UNKNOWN_TOOL",
+  UNKNOWN_RESOURCE: "DECLARATIVE_UNKNOWN_RESOURCE",
+  UNKNOWN_EVENT: "DECLARATIVE_UNKNOWN_EVENT",
+  CAPABILITY_VERSION_INCOMPATIBLE: "DECLARATIVE_CAPABILITY_VERSION_INCOMPATIBLE",
+  FEATURE_UNSUPPORTED: "DECLARATIVE_FEATURE_UNSUPPORTED",
+  PERMISSION_MISSING: "DECLARATIVE_PERMISSION_MISSING",
+  PERMISSION_EXCESSIVE: "DECLARATIVE_PERMISSION_EXCESSIVE",
+  PERMISSION_INVALID: "DECLARATIVE_PERMISSION_INVALID",
+  SIDE_EFFECT_UNDECLARED: "DECLARATIVE_SIDE_EFFECT_UNDECLARED",
+  CORE_INVOCATION_NOT_PURE: "DECLARATIVE_CORE_INVOCATION_NOT_PURE",
+  IDEMPOTENCY_REQUIRED: "DECLARATIVE_IDEMPOTENCY_REQUIRED",
+  OUTPUT_SCHEMA_MISMATCH: "DECLARATIVE_OUTPUT_SCHEMA_MISMATCH",
+  INVALID_STATIC_REFERENCE: "DECLARATIVE_INVALID_STATIC_REFERENCE",
+  INVALID_ORIGIN: "DECLARATIVE_INVALID_ORIGIN",
+  REMOTE_REF_FORBIDDEN: "DECLARATIVE_REMOTE_REF_FORBIDDEN",
+  INVALID_TRIGGER_REFERENCE: "DECLARATIVE_INVALID_TRIGGER_REFERENCE",
+  TOOL_NOT_DECLARED: "DECLARATIVE_TOOL_NOT_DECLARED",
+  RESOURCE_NOT_DECLARED: "DECLARATIVE_RESOURCE_NOT_DECLARED",
+  /** 静态资源里出现模板占位或计算键；v1 不做可计算资源。 */
+  RESOURCE_NOT_STATIC: "DECLARATIVE_RESOURCE_NOT_STATIC",
+  RESOURCE_READ_ONLY: "DECLARATIVE_RESOURCE_READ_ONLY",
+  RESOURCE_READ_INVALID: "DECLARATIVE_RESOURCE_READ_INVALID",
+  CAPABILITY_ID_CONFLICT: "DECLARATIVE_CAPABILITY_ID_CONFLICT",
+  TOOL_RECURSION: "DECLARATIVE_TOOL_RECURSION",
+  PLAN_DIGEST_MISMATCH: "DECLARATIVE_PLAN_DIGEST_MISMATCH",
+  // D03 执行器与副作用边界
+  EXECUTION_TIMEOUT: "DECLARATIVE_EXECUTION_TIMEOUT",
+  PERMISSION_DENIED: "DECLARATIVE_PERMISSION_DENIED",
+  STEP_FAILED: "DECLARATIVE_STEP_FAILED",
+  OUTPUT_INVALID: "DECLARATIVE_OUTPUT_INVALID",
+  INVALID_INVOCATION: "DECLARATIVE_INVALID_INPUT",
+  CANCELLED: "DECLARATIVE_CANCELLED",
+  IDEMPOTENCY_KEY_REQUIRED: "DECLARATIVE_IDEMPOTENCY_KEY_REQUIRED",
+  IDEMPOTENCY_KEY_REUSED: "DECLARATIVE_IDEMPOTENCY_KEY_REUSED",
+  /** 已分派但结果失联；复用既有 Core 错误码，不自动重试。 */
+  OPERATION_OUTCOME_UNKNOWN: "OPERATION_OUTCOME_UNKNOWN",
+  INTERNAL_ERROR: "DECLARATIVE_INTERNAL_ERROR"
+} as const;
+
+export type DeclarativeErrorCode =
+  (typeof DECLARATIVE_ERROR_CODES)[keyof typeof DECLARATIVE_ERROR_CODES];
+
+export interface DeclarativeDiagnostic {
+  code: string;
+  path: string;
+  message: string;
+  severity: "error";
+  details: Record<string, unknown>;
+  actions: SuggestedAction[];
+}
+
+/**
+ * 生成带字段路径的声明式结构化错误。
+ * 默认附带 fix_field 动作，便于 AI Dev 将诊断映射回可修复字段。
+ */
+export function declarativeError(
+  code: DeclarativeErrorCode | string,
+  message: string,
+  path: string,
+  details: Record<string, unknown> = {},
+  actions: SuggestedAction[] = []
+): CoreError {
+  const normalizedPath = path.length > 0 ? path : "#";
+  return new CoreError(
+    code,
+    message,
+    { path: normalizedPath, ...details },
+    actions.length > 0
+      ? actions
+      : [{ action: "fix_field", path: normalizedPath, message }]
+  );
+}
+
+export function isDeclarativeErrorCode(value: string): value is DeclarativeErrorCode {
+  return Object.values(DECLARATIVE_ERROR_CODES).includes(value as DeclarativeErrorCode);
+}
+
+export function toDeclarativeDiagnostic(error: unknown): DeclarativeDiagnostic {
+  const core = toCoreError(error, DECLARATIVE_ERROR_CODES.INTERNAL_ERROR);
+  const path =
+    typeof core.details.path === "string" && core.details.path.length > 0
+      ? core.details.path
+      : "#";
+  return {
+    code: core.code,
+    path,
+    message: core.message,
+    severity: "error",
+    details: core.details,
+    actions: core.actions
+  };
+}

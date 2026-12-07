@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "name": "declarative-digest",
+  "description": "声明式示例：笔记读取 + 摘要渲染 + 通知生成，无任意代码。",
+  "coreApi": "^1.0",
+  "packages": [
+    {
+      "id": "org.insertall.plugins.notes",
+      "version": "^0.1.0"
+    },
+    {
+      "id": "org.example.plugins.declarative-digest",
+      "version": "^0.1.0"
+    }
+  ],
+  "settings": {
+    "ui": {
+      "shell": "reference"
+    }
+  }
+}

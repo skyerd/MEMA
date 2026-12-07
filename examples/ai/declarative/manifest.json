@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.plugins.ai-digest",
+  "version": "0.1.0",
+  "kind": "plugin",
+  "publisher": "org.example",
+  "coreApi": "1.0",
+  "displayName": "AI 生成摘要（声明式）",
+  "description": "AI 只生成申明式资源读取、模板渲染与本地通知步骤，包内无任意代码。",
+  "requires": [
+    {
+      "id": "org.example.providers.notes",
+      "version": "^0.1.0"
+    }
+  ],
+  "runtime": {
+    "id": "org.insertall.runtime.declarative",
+    "version": "^1.0.0"
+  },
+  "entry": {
+    "module": "plugin.json",
+    "format": "insertall-declarative-v1"
+  },
+  "permissions": [
+    {
+      "action": "notes.read",
+      "resource": "capability/**",
+      "reason": "读取 Profile 已开放的笔记列表"
+    },
+    {
+      "action": "declarative.invoke",
+      "resource": "capability/**",
+      "reason": "调用插件自身声明的本地通知工具"
+    }
+  ],
+  "provides": {
+    "tools": [
+      {
+        "id": "org.example.plugins.ai-digest.run",
+        "capabilityApi": "1.0",
+        "permission": "declarative.invoke",
+        "interaction": "interactive",
+        "sideEffect": "read",
+        "idempotent": true,
+        "description": "读取笔记并渲染摘要"
+      },
+      {
+        "id": "org.example.plugins.ai-digest.notify",
+        "capabilityApi": "1.0",
+        "permission": "declarative.invoke",
+        "interaction": "interactive",
+        "sideEffect": "none",
+        "idempotent": true,
+        "description": "生成通知状态"
+      },
+      {
+        "id": "org.example.plugins.ai-digest.ping",
+        "capabilityApi": "1.0",
+        "permission": "declarative.invoke",
+        "interaction": "interactive",
+        "sideEffect": "none",
+        "idempotent": true,
+        "description": "确定性返回值，用于夹具断言"
+      }
+    ],
+    "resources": [],
+    "events": []
+  }
+}

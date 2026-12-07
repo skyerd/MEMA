@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "keys": [
+    {
+      "keyId": "sha256:f5abf993bb95dd119c200579201922dd3d073bbddda0746c26f24b2e880dffaf",
+      "algorithm": "ed25519",
+      "publicKey": "MCowBQYDK2VwAyEAWpPWt_AyKp-hn-VRwMqgrQhhovADSQfzkj4g6iLcGuY",
+      "roles": [
+        "publisher"
+      ],
+      "enabled": true,
+      "publisherNamespaces": [
+        "org.example"
+      ]
+    },
+    {
+      "keyId": "sha256:e81f05763c8ad2247ce3f52e1363499414ae035bcdffecfe191deebc7bdc38b0",
+      "algorithm": "ed25519",
+      "publicKey": "MCowBQYDK2VwAyEAMfnb0DQqR8ZgUl_VBnbw20Li7PlITaKm-HxsuYv4B5w",
+      "roles": [
+        "revoker"
+      ],
+      "enabled": true
+    }
+  ],
+  "policy": {
+    "defaultMinimumTrust": "publisher",
+    "hostPackages": [],
+    "nativePackages": [],
+    "minimumVersions": {},
+    "requireHardenedOsForThirdParty": true,
+    "allowLegacyLocal": false,
+    "revocationLists": [
+      {
+        "listId": "main",
+        "issuerKeyId": "sha256:e81f05763c8ad2247ce3f52e1363499414ae035bcdffecfe191deebc7bdc38b0",
+        "maxAgeMs": 3153600000000,
+        "offlineLeaseMs": 86400000
+      }
+    ]
+  }
+}

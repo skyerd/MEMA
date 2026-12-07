@@ -1,0 +1,294 @@
+/*
+ * hidden 属性默认只有 `display: none`，任何带 display 的类（.btn 就是 inline-flex）
+ * 都会把它压过去，元素照样显示。隐藏"删除 MEMA"这类按状态切换的元素依赖这条规则。
+ */
+[hidden] {
+  display: none !important;
+}
+
+/* 安装管理增量样式 */
+
+.value {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.section {
+  padding: 2px 36px 6px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0 4px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.count {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.preview {
+  margin: 10px 0 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.preview-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.preview-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 3px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.preview-meta div {
+  display: contents;
+}
+
+.preview-meta dt {
+  color: var(--text-dim);
+}
+
+.preview-meta dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  word-break: break-all;
+}
+
+.preview-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+/* 权限标签：紧凑成行，不给每条单独套盒子，靠间距分组。 */
+#preview-perms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  word-break: normal;
+}
+
+#preview-perms.is-muted {
+  font-family: var(--sans, inherit);
+  color: var(--text-dim);
+}
+
+.perm-chip {
+  position: relative;
+  word-break: break-all;
+}
+
+.perm-chip + .perm-chip::before {
+  content: "·";
+  position: absolute;
+  left: -7px;
+  color: var(--text-dim);
+  opacity: 0.6;
+}
+
+.preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.notice {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.notice.is-error {
+  color: #c0453c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .notice.is-error {
+    color: #e0736c;
+  }
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+}
+
+.row + .row::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+}
+
+.row-text {
+  min-width: 0;
+}
+
+.row-name {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-meta {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-meta.is-id {
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.btn-small {
+  min-width: 0;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: var(--line);
+  color: #c0453c;
+}
+
+.btn-danger:hover {
+  border-color: #c0453c;
+  background: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-danger {
+    color: #e0736c;
+  }
+
+  .btn-danger:hover {
+    border-color: #e0736c;
+  }
+}
+
+.empty-text {
+  margin: 0;
+  padding: 36px 36px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  padding: 18px 36px 44px;
+}
+
+@media (max-width: 560px) {
+  .section {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .empty-text {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .empty-actions {
+    padding: 20px 20px 44px;
+  }
+
+  .empty-actions .btn {
+    width: 100%;
+  }
+}
+
+/**
+ * 插件目录提示。
+ *
+ * 用户要"自己管理插件文件夹"，就得先知道它在哪。这行文字是唯一能告诉他的地方，
+ * 所以用等宽字体、可选中复制，并且不做省略号截断（路径少两段等于没说）。
+ */
+.path-hint {
+  margin: 10px 0 0;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-dim);
+  word-break: break-all;
+  white-space: pre-line;
+  user-select: text;
+}
+
+.plugin-entry + .plugin-entry {
+  border-top: 1px solid var(--line);
+}
+
+.plugin-details {
+  padding: 0 0 12px;
+  font-size: 12px;
+}
+
+.plugin-details summary {
+  cursor: pointer;
+  color: var(--text-dim);
+}
+
+.plugin-details dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+}
+
+.plugin-details dt {
+  color: var(--text-dim);
+}
+
+.plugin-details dd {
+  margin: 0;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

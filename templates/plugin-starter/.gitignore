@@ -1,0 +1,4 @@
+.mema/
+*.iapkg
+*.release.json
+node_modules/

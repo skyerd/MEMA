@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "declarative-report",
+  "description": "声明式示例：静态 Resource + 受限表达式 + 模板渲染 + 声明式 UI，无任意代码。",
+  "coreApi": "^1.0",
+  "packages": [
+    {
+      "id": "org.example.plugins.declarative-report",
+      "version": "^0.1.0"
+    }
+  ],
+  "settings": {
+    "ui": {
+      "shell": "reference"
+    }
+  }
+}

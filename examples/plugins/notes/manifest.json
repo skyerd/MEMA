@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.plugins.notes",
+  "version": "0.1.0",
+  "kind": "plugin",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "笔记插件",
+  "description": "创建内存笔记并通过事件向其他插件广播。",
+  "requires": [
+    {
+      "id": "org.insertall.spec.notes",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.ui",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.runtime.local",
+      "version": "^1.0.0"
+    }
+  ],
+  "runtime": {
+    "id": "org.insertall.runtime.local",
+    "version": "^1.0.0"
+  },
+  "permissions": [
+    {
+      "action": "notes.write",
+      "resource": "capability/**",
+      "reason": "创建用户笔记时执行写操作"
+    },
+    {
+      "action": "notes.read",
+      "resource": "capability/**",
+      "reason": "列出用户已创建的笔记"
+    }
+  ],
+  "provides": {
+    "tools": [
+      {
+        "id": "org.insertall.plugins.notes.create",
+        "capabilityApi": "1.0",
+        "permission": "notes.write",
+        "interaction": "interactive",
+        "sideEffect": "write",
+        "idempotent": false,
+        "description": "创建一条笔记"
+      }
+    ],
+    "resources": [
+      {
+        "id": "org.insertall.plugins.notes.list",
+        "capabilityApi": "1.0",
+        "permission": "notes.read",
+        "description": "列出当前会话中的笔记"
+      }
+    ],
+    "events": [
+      {
+        "id": "org.insertall.plugins.notes.note-created",
+        "capabilityApi": "1.0",
+        "description": "笔记创建成功后发出"
+      }
+    ]
+  },
+  "contributes": {
+    "org.insertall.ui.sidebar@1": [
+      {
+        "id": "notes",
+        "priority": 10,
+        "value": {
+          "title": "笔记",
+          "icon": "note",
+          "view": {
+            "kind": "resource-list",
+            "resource": "org.insertall.plugins.notes.list",
+            "emptyTitle": "还没有笔记",
+            "emptyText": "创建第一条笔记，通知插件会同步接收事件。",
+            "item": {
+              "title": "title",
+              "meta": "createdAt"
+            }
+          },
+          "actions": [
+            {
+              "kind": "prompt-form",
+              "label": "新建笔记",
+              "tool": "org.insertall.plugins.notes.create",
+              "fields": [
+                {
+                  "name": "title",
+                  "label": "笔记标题",
+                  "type": "text",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "entry": {
+    "module": "src/index.js"
+  }
+}

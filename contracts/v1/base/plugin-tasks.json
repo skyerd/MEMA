@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.plugins.tasks",
+  "version": "1.0.0",
+  "kind": "plugin",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "任务插件",
+  "description": "宿主自带的待办领域能力：创建、完成、重开、删除任务，数据持久化到本地。",
+  "requires": [
+    {
+      "id": "org.insertall.spec.tasks",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.ui",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.runtime.local",
+      "version": "^1.0.0"
+    }
+  ],
+  "runtime": {
+    "id": "org.insertall.runtime.local",
+    "version": "^1.0.0"
+  },
+  "permissions": [
+    {
+      "action": "tasks.write",
+      "resource": "capability/**",
+      "reason": "创建、完成、重开或删除任务"
+    },
+    {
+      "action": "tasks.read",
+      "resource": "capability/**",
+      "reason": "列出任务与统计"
+    }
+  ],
+  "provides": {
+    "tools": [
+      {
+        "id": "org.insertall.plugins.tasks.create",
+        "capabilityApi": "1.0",
+        "permission": "tasks.write",
+        "interaction": "interactive",
+        "sideEffect": "write",
+        "idempotent": false,
+        "description": "创建一条任务"
+      },
+      {
+        "id": "org.insertall.plugins.tasks.complete",
+        "capabilityApi": "1.0",
+        "permission": "tasks.write",
+        "interaction": "interactive",
+        "sideEffect": "write",
+        "idempotent": true,
+        "description": "把任务标记为已完成"
+      },
+      {
+        "id": "org.insertall.plugins.tasks.reopen",
+        "capabilityApi": "1.0",
+        "permission": "tasks.write",
+        "interaction": "interactive",
+        "sideEffect": "write",
+        "idempotent": true,
+        "description": "把已完成任务重新打开"
+      },
+      {
+        "id": "org.insertall.plugins.tasks.remove",
+        "capabilityApi": "1.0",
+        "permission": "tasks.write",
+        "interaction": "interactive",
+        "sideEffect": "write",
+        "idempotent": true,
+        "description": "删除一条任务"
+      }
+    ],
+    "resources": [
+      {
+        "id": "org.insertall.plugins.tasks.list",
+        "capabilityApi": "1.0",
+        "permission": "tasks.read",
+        "description": "列出全部任务，未完成在前"
+      },
+      {
+        "id": "org.insertall.plugins.tasks.summary",
+        "capabilityApi": "1.0",
+        "permission": "tasks.read",
+        "description": "任务统计：总数、未完成、已完成、逾期、今日到期"
+      }
+    ],
+    "events": [
+      {
+        "id": "org.insertall.plugins.tasks.task-created",
+        "capabilityApi": "1.0",
+        "description": "任务创建成功后发出"
+      },
+      {
+        "id": "org.insertall.plugins.tasks.task-completed",
+        "capabilityApi": "1.0",
+        "description": "任务被标记完成后发出"
+      }
+    ]
+  },
+  "contributes": {
+    "org.insertall.ui.sidebar@1": [
+      {
+        "id": "tasks",
+        "priority": 20,
+        "value": {
+          "title": "任务",
+          "icon": "check",
+          "view": {
+            "kind": "resource-list",
+            "resource": "org.insertall.plugins.tasks.list",
+            "emptyTitle": "还没有任务",
+            "emptyText": "新建一条任务，截止日留空也可以。",
+            "item": {
+              "title": "title",
+              "meta": "dueDate",
+              "tag": "status"
+            }
+          },
+          "actions": [
+            {
+              "kind": "prompt-form",
+              "label": "新建任务",
+              "tool": "org.insertall.plugins.tasks.create",
+              "fields": [
+                {
+                  "name": "title",
+                  "label": "任务内容",
+                  "type": "text",
+                  "required": true
+                },
+                {
+                  "name": "dueDate",
+                  "label": "截止日（可留空）",
+                  "type": "date",
+                  "required": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "entry": {
+    "module": "src/index.js"
+  }
+}

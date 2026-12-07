@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://insertall.dev/schemas/trust-store-1.json",
+  "title": "InsertAll Trust Store",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "keys", "policy"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["keyId", "algorithm", "publicKey", "roles", "enabled"],
+        "properties": {
+          "keyId": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "algorithm": { "const": "ed25519" },
+          "publicKey": { "type": "string", "minLength": 1 },
+          "roles": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": ["host", "curator", "publisher", "revoker"]
+            }
+          },
+          "enabled": { "type": "boolean" },
+          "publisherNamespaces": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultMinimumTrust",
+        "hostPackages",
+        "nativePackages",
+        "minimumVersions",
+        "requireHardenedOsForThirdParty",
+        "allowLegacyLocal",
+        "revocationLists"
+      ],
+      "properties": {
+        "defaultMinimumTrust": {
+          "enum": ["host", "curated", "publisher"]
+        },
+        "hostPackages": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "nativePackages": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "minimumVersions": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "requireHardenedOsForThirdParty": { "type": "boolean" },
+        "allowLegacyLocal": { "type": "boolean" },
+        "revocationLists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["listId", "issuerKeyId", "maxAgeMs", "offlineLeaseMs"],
+            "properties": {
+              "listId": { "type": "string", "minLength": 1 },
+              "issuerKeyId": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "maxAgeMs": { "type": "integer", "minimum": 1 },
+              "offlineLeaseMs": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

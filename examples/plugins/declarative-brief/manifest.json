@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.plugins.declarative-brief",
+  "version": "0.1.0",
+  "kind": "plugin",
+  "publisher": "org.example",
+  "coreApi": "1.0",
+  "displayName": "任务简报（声明式）",
+  "description": "第三方示例：只读宿主任务能力，渲染一份当日简报。宿主变化时无需改插件。",
+  "requires": [
+    {
+      "id": "org.insertall.runtime.declarative",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.plugins.tasks",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.tasks",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.ui",
+      "version": "^1.0.0"
+    }
+  ],
+  "runtime": {
+    "id": "org.insertall.runtime.declarative",
+    "version": "^1.0.0"
+  },
+  "entry": {
+    "module": "plugin.json",
+    "format": "insertall-declarative-v1"
+  },
+  "permissions": [
+    {
+      "action": "tasks.read",
+      "resource": "capability/**",
+      "reason": "读取任务统计用于生成简报"
+    }
+  ],
+  "provides": {
+    "tools": [
+      {
+        "id": "org.example.plugins.declarative-brief.render",
+        "capabilityApi": "1.0",
+        "permission": "tasks.read",
+        "interaction": "interactive",
+        "sideEffect": "read",
+        "idempotent": true,
+        "description": "读取任务统计并返回一段简报文本"
+      }
+    ],
+    "resources": [],
+    "events": []
+  },
+  "contributes": {
+    "org.insertall.ui.feed@1": [
+      {
+        "id": "brief",
+        "priority": 30,
+        "value": {
+          "title": "今日简报",
+          "view": {
+            "kind": "resource-list",
+            "resource": "org.insertall.plugins.tasks.list",
+            "emptyTitle": "还没有任务",
+            "emptyText": "先去任务面板建一条，再回来生成简报。",
+            "item": {
+              "title": "title",
+              "meta": "dueDate",
+              "tag": "status"
+            }
+          },
+          "actions": [
+            {
+              "kind": "prompt-form",
+              "label": "生成简报",
+              "tool": "org.example.plugins.declarative-brief.render",
+              "fields": []
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

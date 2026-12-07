@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.plugins.plugin-starter",
+  "version": "0.1.0",
+  "kind": "plugin",
+  "publisher": "org.example",
+  "coreApi": "1.0",
+  "displayName": "插件模板",
+  "description": "由 MEMA 插件模板生成，请修改为实际用途。",
+  "requires": [
+    {
+      "id": "org.insertall.runtime.declarative",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.ui",
+      "version": "^1.0.0"
+    }
+  ],
+  "runtime": {
+    "id": "org.insertall.runtime.declarative",
+    "version": "^1.0.0"
+  },
+  "entry": {
+    "module": "plugin.json",
+    "format": "insertall-declarative-v1"
+  },
+  "permissions": [],
+  "provides": {
+    "tools": [
+      {
+        "id": "org.example.plugins.plugin-starter.greet",
+        "capabilityApi": "1.0",
+        "permission": "core.invoke",
+        "interaction": "interactive",
+        "sideEffect": "none",
+        "idempotent": true,
+        "description": "纯计算示例：根据输入返回问候语，不读写任何外部资源"
+      }
+    ],
+    "resources": [],
+    "events": []
+  },
+  "contributes": {
+    "org.insertall.ui.feed@1": [
+      {
+        "id": "greet",
+        "priority": 50,
+        "value": {
+          "title": "示例卡片",
+          "view": {
+            "kind": "text",
+            "text": "点击下方按钮运行模板自带的示例工具。"
+          },
+          "actions": [
+            {
+              "kind": "prompt-form",
+              "id": "run",
+              "label": "运行",
+              "tool": "org.example.plugins.plugin-starter.greet",
+              "fields": [
+                {
+                  "name": "name",
+                  "label": "你的名字",
+                  "type": "text",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

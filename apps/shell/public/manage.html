@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>MEMA 安装管理</title>
+    <link rel="stylesheet" href="./base.css" />
+    <link rel="stylesheet" href="./setup.css" />
+    <link rel="stylesheet" href="./manage.css" />
+  </head>
+  <body>
+    <main class="stage">
+      <section class="window">
+        <div class="screen-bar">
+          <a class="link" href="/">← 工作台</a>
+        </div>
+
+        <h1 class="screen-title">安装管理</h1>
+
+        <div id="empty" hidden>
+          <p class="empty-text">尚未安装</p>
+          <div class="empty-actions">
+            <a class="btn btn-primary" href="./setup.html">安装 MEMA</a>
+          </div>
+        </div>
+
+        <div id="installed" hidden>
+          <div class="field">
+            <label for="app-root">位置</label>
+            <p class="value" id="app-root"></p>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <h2>插件</h2>
+              <div class="head-actions">
+                <span class="count" id="plugin-count"></span>
+                <button class="btn btn-small" type="button" id="plugin-pick">导入</button>
+              </div>
+            </div>
+            <input id="plugin-files" type="file" multiple accept=".iapkg,.json" hidden />
+            <div id="plugin-list"></div>
+
+            <div id="plugin-preview" class="preview" hidden>
+              <p class="preview-title" id="preview-title"></p>
+              <dl class="preview-meta">
+                <div>
+                  <dt>发布者</dt>
+                  <dd id="preview-publisher"></dd>
+                </div>
+                <div>
+                  <dt>密钥</dt>
+                  <dd id="preview-key"></dd>
+                </div>
+                <div>
+                  <dt>大小</dt>
+                  <dd id="preview-size"></dd>
+                </div>
+                <div>
+                  <dt>权限</dt>
+                  <dd id="preview-perms"></dd>
+                </div>
+              </dl>
+              <p class="preview-note" id="preview-note" hidden></p>
+              <div class="preview-actions">
+                <button class="btn btn-small" type="button" id="preview-cancel">取消</button>
+                <button class="btn btn-primary btn-small" type="button" id="preview-install">
+                  安装
+                </button>
+              </div>
+            </div>
+
+            <p class="notice" id="plugin-notice" hidden></p>
+            <p class="path-hint" id="plugin-paths" hidden></p>
+          </div>
+
+          <div class="section" id="protocol-section">
+            <div class="section-head">
+              <h2>协议</h2>
+              <span class="count" id="protocol-count"></span>
+            </div>
+            <div id="protocol-list"></div>
+          </div>
+
+          <div class="actions actions-end">
+            <button class="btn btn-danger" type="button" id="uninstall">删除 MEMA</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./manage.js" type="module"></script>
+  </body>
+</html>

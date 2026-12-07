@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.spec.notes",
+  "version": "1.0.0",
+  "kind": "spec",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "笔记能力规范",
+  "description": "定义一个最小内容领域所需的读写权限。",
+  "requires": [
+    {
+      "id": "org.insertall.spec.tool",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.insertall.spec.event",
+      "version": "^1.0.0"
+    }
+  ],
+  "defines": {
+    "permissions": [
+      {
+        "action": "notes.read",
+        "description": "读取笔记内容",
+        "risk": "low",
+        "defaultConfirmation": "allow_session"
+      },
+      {
+        "action": "notes.write",
+        "description": "创建、修改或删除笔记",
+        "risk": "medium",
+        "defaultConfirmation": "allow_once"
+      }
+    ],
+    "events": [],
+    "extensionPoints": []
+  }
+}

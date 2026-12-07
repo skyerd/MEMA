@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "listId": "main",
+  "issuerKeyId": "sha256:e81f05763c8ad2247ce3f52e1363499414ae035bcdffecfe191deebc7bdc38b0",
+  "sequence": 1,
+  "issuedAt": "2026-12-03T13:22:26.474Z",
+  "expiresAt": "2126-11-09T13:22:27.474Z",
+  "entries": [],
+  "algorithm": "ed25519",
+  "signature": "W0dm4qYNeHX0j9mz_B4-IMmBmJljy06rmuNkGvcZjA79XR34BT5WurKNjsdUI8rXzKdNwdS1k2PkfQGX-SQxCg"
+}

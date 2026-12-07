@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.insertall/
+test-artifacts/
+*.log
+.DS_Store
+.mema-data/
+.mema/

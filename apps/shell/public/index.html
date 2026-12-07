@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>MEMA · 工作台</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <svg class="icon-sprite" aria-hidden="true">
+      <symbol id="icon-note" viewBox="0 0 24 24">
+        <path d="M6 3.75h8.5L19 8.25v12H6z" />
+        <path d="M14 3.75v5h5M9 12h7M9 15.5h5" />
+      </symbol>
+      <symbol id="icon-feed" viewBox="0 0 24 24">
+        <path d="M5 5h14M5 10h10M5 15h14M5 20h8" />
+      </symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="6.5" height="6.5" rx="1.2" />
+        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2" />
+        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2" />
+        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="16" rx="4" />
+        <path d="m8.5 12.2 2.4 2.4 4.6-4.9" />
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="icon-bolt" viewBox="0 0 24 24">
+        <path d="m13 3-8 11h6l-1 7 8-11h-6z" />
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 3.5 19 6v5.4c0 4.4-2.8 7.7-7 9.1-4.2-1.4-7-4.7-7-9.1V6z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h13M14 7l5 5-5 5" />
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" />
+      </symbol>
+    </svg>
+
+    <div class="app-frame">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-mark-inner"></span>
+          </span>
+          <span class="brand-word">MEMA</span>
+          <span class="brand-edition">Reference Shell</span>
+          <a class="brand-link" href="/setup.html">安装</a>
+          <a class="brand-link" href="/repository.html">能力仓库</a>
+        </div>
+        <div class="topbar-center">
+          <span class="crumb">本地工作台</span>
+          <span class="crumb-divider">/</span>
+          <span class="crumb crumb-current" id="profileName">加载中</span>
+        </div>
+        <div class="connection" id="connectionState" data-state="connecting">
+          <span class="connection-dot"></span>
+          <span id="connectionLabel">连接本地核心</span>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="sidebar-heading">
+            <span>工作区</span>
+            <span class="count-badge" id="slotCount">0</span>
+          </div>
+          <nav class="slot-list" id="sidebarNav" aria-label="插件视图"></nav>
+          <div class="sidebar-foot">
+            <div class="profile-chip">
+              <span class="profile-chip-label">PROFILE</span>
+              <strong id="profileId">demo-notes</strong>
+            </div>
+            <p class="sidebar-hint">视图由插件 UI Slot 声明，参考宿主只负责渲染。</p>
+          </div>
+        </aside>
+
+        <main class="main-column">
+          <div class="content-shell">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow" id="viewKicker">工作区</p>
+                <h1 id="viewTitle">正在装配你的工作台</h1>
+                <p class="view-description" id="viewDescription">
+                  核心正在读取 Profile、插件能力和 UI 贡献。
+                </p>
+              </div>
+              <div class="heading-actions" id="headingActions"></div>
+            </div>
+
+            <section class="workspace-canvas" id="contentArea" aria-live="polite">
+              <div class="skeleton-stack" aria-label="加载中">
+                <div class="skeleton-line skeleton-title"></div>
+                <div class="skeleton-row">
+                  <span class="skeleton-dot"></span>
+                  <span class="skeleton-line skeleton-copy"></span>
+                </div>
+                <div class="skeleton-row">
+                  <span class="skeleton-dot"></span>
+                  <span class="skeleton-line skeleton-copy short"></span>
+                </div>
+                <div class="skeleton-row">
+                  <span class="skeleton-dot"></span>
+                  <span class="skeleton-line skeleton-copy"></span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <aside class="activity">
+          <div class="activity-heading">
+            <div>
+              <p class="eyebrow">实时</p>
+              <h2>系统活动</h2>
+            </div>
+            <span class="live-chip"><span class="live-dot"></span>事件流</span>
+          </div>
+          <div class="feed" id="feedList">
+            <div class="feed-placeholder">等待事件流连接…</div>
+          </div>
+          <div class="runtime-panel">
+            <div class="runtime-row">
+              <span>已加载包</span>
+              <strong class="mono" id="packageCount">0</strong>
+            </div>
+            <div class="runtime-row">
+              <span>可用能力</span>
+              <strong class="mono" id="capabilityCount">0</strong>
+            </div>
+            <div class="runtime-row">
+              <span>核心协议</span>
+              <strong class="mono" id="coreApi">1.0</strong>
+            </div>
+            <div class="runtime-row runtime-row-wide">
+              <span>Lockfile 摘要</span>
+              <code id="snapshotHash">—</code>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="statusbar">
+        <div class="status-group">
+          <span class="status-item"><span class="status-pip ok"></span>核心运行中</span>
+          <span class="status-item"><span id="lastActivity">尚无事件</span></span>
+        </div>
+        <div class="status-group status-right">
+          <span class="status-item">只监听本机</span>
+          <span class="status-item mono" id="clock">--:--:--</span>
+        </div>
+      </footer>
+    </div>
+
+    <dialog class="action-dialog" id="actionDialog">
+      <form method="dialog" id="actionForm">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">插件动作</p>
+            <h2 id="dialogTitle">执行操作</h2>
+          </div>
+          <button class="icon-button" value="cancel" aria-label="关闭" type="submit">
+            <svg class="icon"><use href="#icon-close"></use></svg>
+          </button>
+        </div>
+        <div class="dialog-fields" id="dialogFields"></div>
+        <p class="form-error" id="formError" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button button-ghost" value="cancel" type="submit">取消</button>
+          <button class="button button-primary" id="dialogSubmit" type="button">
+            确认执行
+            <svg class="icon"><use href="#icon-arrow"></use></svg>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

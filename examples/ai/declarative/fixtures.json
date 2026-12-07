@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "fixtures": [
+    {
+      "id": "run-ok",
+      "toolId": "org.example.plugins.ai-digest.run",
+      "input": {},
+      "resources": {
+        "org.example.providers.notes.list": {
+          "status": "ok",
+          "output": [
+            { "title": "第一条笔记", "createdAt": "2026-12-03T00:00:00.000Z" },
+            { "title": "第二条笔记", "createdAt": "2026-12-03T01:00:00.000Z" }
+          ]
+        }
+      },
+      "expect": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "ping-ok",
+      "toolId": "org.example.plugins.ai-digest.ping",
+      "input": {},
+      "expect": {
+        "status": "ok",
+        "output": "pong"
+      }
+    }
+  ]
+}

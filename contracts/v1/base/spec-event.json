@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.spec.event",
+  "version": "1.1.0",
+  "kind": "spec",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "Event 基础规范",
+  "description": "定义事件主题、载荷上限和投递语义。",
+  "requires": [],
+  "defines": {
+    "permissions": [
+      {
+        "action": "event.subscribe",
+        "description": "订阅清单显式声明的事件主题",
+        "risk": "low",
+        "defaultConfirmation": "allow_session"
+      }
+    ],
+    "events": [],
+    "extensionPoints": []
+  }
+}

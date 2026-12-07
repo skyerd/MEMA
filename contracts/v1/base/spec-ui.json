@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.spec.ui",
+  "version": "1.0.0",
+  "kind": "spec",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "UI Slot 基础规范",
+  "description": "声明参考 Shell 可挂载的界面扩展点。",
+  "requires": [],
+  "defines": {
+    "permissions": [],
+    "events": [],
+    "extensionPoints": [
+      {
+        "id": "org.insertall.ui.sidebar",
+        "capabilityApi": "1.0",
+        "cardinality": "multiple",
+        "conflictPolicy": "all"
+      },
+      {
+        "id": "org.insertall.ui.feed",
+        "capabilityApi": "1.0",
+        "cardinality": "multiple",
+        "conflictPolicy": "all"
+      }
+    ]
+  }
+}

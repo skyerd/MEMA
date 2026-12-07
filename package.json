@@ -1,0 +1,40 @@
+{
+  "name": "insertall",
+  "version": "0.1.0",
+  "description": "A modular, composable plugin substrate for AI-era applications",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "insertall": "dist/apps/cli/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "verify": "node scripts/verify.mjs",
+    "clean": "node scripts/clean.mjs",
+    "screenshot": "node scripts/screenshot.mjs",
+    "demo": "tsx apps/cli/src/cli.ts demo --catalog examples/catalog.local.json --profile examples/profiles/demo.profile.json",
+    "shell": "tsx apps/cli/src/cli.ts shell --catalog examples/catalog.local.json --profile examples/profiles/starter.profile.json",
+    "cli": "tsx apps/cli/src/cli.ts",
+    "contract:verify": "node scripts/contract-verify.mjs",
+    "plugin:selftest": "tsx scripts/plugin-selftest.mts"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "canonicalize": "^5.1.0",
+    "proper-lockfile": "^4.1.2",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/proper-lockfile": "^4.1.4",
+    "@types/yauzl": "^3.4.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=22.11.0"
+  }
+}

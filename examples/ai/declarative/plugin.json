@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "tools": {
+    "org.example.plugins.ai-digest.run": {
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "status": { "type": "string" }
+        },
+        "required": ["title", "body", "status"],
+        "additionalProperties": false
+      },
+      "steps": [
+        {
+          "id": "notes",
+          "kind": "resource.read",
+          "resourceId": "org.example.providers.notes.list",
+          "resource": ""
+        },
+        {
+          "id": "summary",
+          "kind": "prompt.render",
+          "template": "templates/summary.txt",
+          "vars": {
+            "count": { "op": "length", "args": [{ "var": "$steps.notes" }] },
+            "titles": { "var": "$steps.notes" }
+          }
+        },
+        {
+          "id": "notify",
+          "kind": "tool.invoke",
+          "toolId": "org.example.plugins.ai-digest.notify",
+          "input": {
+            "object": {
+              "body": { "var": "$steps.summary" }
+            }
+          }
+        }
+      ],
+      "output": {
+        "object": {
+          "title": "AI 摘要",
+          "body": { "var": "$steps.summary" },
+          "status": { "var": "$steps.notify" }
+        }
+      },
+      "timeoutMs": 5000,
+      "idempotency": "forbidden"
+    },
+    "org.example.plugins.ai-digest.notify": {
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "steps": [
+        { "id": "state", "kind": "const", "value": "queued" }
+      ],
+      "output": { "var": "$steps.state" },
+      "idempotency": "forbidden"
+    },
+    "org.example.plugins.ai-digest.ping": {
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "steps": [
+        { "id": "value", "kind": "const", "value": "pong" }
+      ],
+      "output": { "var": "$steps.value" },
+      "idempotency": "forbidden"
+    }
+  },
+  "resources": {},
+  "triggers": []
+}

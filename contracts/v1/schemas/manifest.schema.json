@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://insertall.dev/schemas/manifest-1.json",
+  "title": "InsertAll Package Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "version", "kind", "publisher", "coreApi"],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+    },
+    "version": { "type": "string", "minLength": 1 },
+    "kind": {
+      "enum": ["spec", "runtime", "adapter", "plugin", "shell", "workload"]
+    },
+    "publisher": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+    },
+    "coreApi": { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "requires": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dependency" }
+    },
+    "optional": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dependency" }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dependency" }
+    },
+    "permissions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/permissionRequest" }
+    },
+    "provides": { "$ref": "#/$defs/provides" },
+    "defines": { "$ref": "#/$defs/defines" },
+    "runtime": { "$ref": "#/$defs/runtime" },
+    "compat": { "$ref": "#/$defs/compat" },
+    "entry": { "$ref": "#/$defs/entry" },
+    "acceptsDelegations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/permissionRequest" }
+    },
+    "contributes": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9.-]*@[0-9]+$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": { "$ref": "#/$defs/contribution" }
+      }
+    },
+    "metadata": { "type": "object" }
+  },
+  "$defs": {
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "permissionRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "resource", "reason"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$"
+        },
+        "resource": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "constraints": { "type": "object" },
+        "validity": { "$ref": "#/$defs/validity" }
+      }
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "durationMs": { "type": "integer", "minimum": 1 },
+        "expiresAt": { "type": "integer", "minimum": 0 },
+        "uses": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "provides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tools": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/tool" }
+        },
+        "resources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/resource" }
+        },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/eventDefinition" }
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "capabilityApi", "permission", "interaction", "sideEffect", "idempotent"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "capabilityApi": { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+        "permission": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$"
+        },
+        "interaction": {
+          "enum": ["interactive", "deferred", "background", "long-running"]
+        },
+        "sideEffect": {
+          "enum": ["none", "read", "write", "external"]
+        },
+        "idempotent": { "type": "boolean" },
+        "delegationMode": {
+          "enum": ["forbidden", "optional", "required"]
+        },
+        "description": { "type": "string" },
+        "inputSchema": { "type": "string" },
+        "outputSchema": { "type": "string" }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "capabilityApi", "permission"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "capabilityApi": { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+        "permission": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$"
+        },
+        "description": { "type": "string" }
+      }
+    },
+    "eventDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "capabilityApi"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "capabilityApi": { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+        "description": { "type": "string" }
+      }
+    },
+    "defines": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["action", "description", "risk"],
+            "properties": {
+              "action": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$"
+              },
+              "description": { "type": "string", "minLength": 1 },
+              "risk": { "enum": ["none", "low", "medium", "high", "critical"] },
+              "defaultConfirmation": {
+                "enum": ["allow_once", "allow_session", "allow_profile"]
+              }
+            }
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/eventDefinition" }
+        },
+        "extensionPoints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/extensionPoint" }
+        }
+      }
+    },
+    "extensionPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "capabilityApi", "cardinality", "conflictPolicy"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "capabilityApi": { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+        "cardinality": { "enum": ["single", "multiple"] },
+        "conflictPolicy": { "enum": ["single", "first", "merge", "all"] }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "compat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "hostApi", "hostVersion", "adapter", "apiProfile"],
+      "properties": {
+        "mode": { "enum": ["managed", "native"] },
+        "hostApi": { "type": "string", "minLength": 1 },
+        "hostVersion": { "type": "string", "minLength": 1 },
+        "adapter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "version": { "type": "string", "minLength": 1 }
+          }
+        },
+        "apiProfile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version", "digest"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "version": { "type": "string", "minLength": 1 },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module"],
+      "properties": {
+        "module": { "type": "string", "minLength": 1 },
+        "format": { "const": "insertall-declarative-v1" }
+      }
+    },
+    "contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "value"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "value": {},
+        "priority": { "type": "number" },
+        "before": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "after": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "name": "demo-notes",
+  "description": "最小可运行示例：笔记插件 + 通知插件。",
+  "coreApi": "^1.0",
+  "packages": [
+    {
+      "id": "org.insertall.plugins.notes",
+      "version": "^0.1.0"
+    },
+    {
+      "id": "org.insertall.plugins.notifier",
+      "version": "^0.1.0"
+    }
+  ],
+  "settings": {
+    "ui": {
+      "shell": "reference"
+    }
+  }
+}

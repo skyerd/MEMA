@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "name": "starter",
+  "description": "参考宿主默认配方：笔记 + 通知 + 任务三个领域能力。",
+  "coreApi": "^1.0",
+  "packages": [
+    {
+      "id": "org.insertall.plugins.notes",
+      "version": "^0.1.0"
+    },
+    {
+      "id": "org.insertall.plugins.notifier",
+      "version": "^0.1.0"
+    },
+    {
+      "id": "org.insertall.plugins.tasks",
+      "version": "^1.0.0"
+    },
+    {
+      "id": "org.example.plugins.declarative-brief",
+      "version": "^0.1.0"
+    }
+  ],
+  "settings": {
+    "ui": {
+      "shell": "reference"
+    }
+  }
+}

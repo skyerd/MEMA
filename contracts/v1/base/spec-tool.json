@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.spec.tool",
+  "version": "1.1.0",
+  "kind": "spec",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "Tool 基础规范",
+  "description": "定义 Tool 能力的最小约束和兼容边界。",
+  "requires": [],
+  "defines": {
+    "permissions": [
+      {
+        "action": "core.invoke",
+        "description": "调用不含外部能力、资源、HTTP 或工具依赖的纯计算声明式工具",
+        "risk": "none",
+        "defaultConfirmation": "allow_profile"
+      }
+    ],
+    "events": [],
+    "extensionPoints": []
+  }
+}

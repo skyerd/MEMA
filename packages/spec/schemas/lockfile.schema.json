@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://insertall.dev/schemas/lockfile-1.json",
+  "title": "InsertAll Lockfile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lockfileVersion", "coreApi", "profile", "packages", "snapshotHash"],
+  "properties": {
+    "lockfileVersion": { "const": 1 },
+    "coreApi": { "type": "string" },
+    "profile": { "type": "string" },
+    "snapshotHash": { "type": "string" },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "kind", "manifest"],
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "string" },
+          "kind": {
+            "enum": ["spec", "runtime", "adapter", "plugin", "shell", "workload"]
+          },
+          "manifest": { "type": "string" },
+          "module": { "type": "string" },
+          "requestedBy": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "contractVersion": "1.2.0",
+  "coreApi": "1.0",
+  "schemaVersion": 1,
+  "frozenAt": "2026-12-04",
+  "permissions": [
+    {
+      "action": "core.invoke",
+      "definedBy": "org.insertall.spec.tool",
+      "risk": "none",
+      "defaultConfirmation": "allow_profile",
+      "description": "调用只执行自身纯计算步骤、不访问外部能力或资源的声明式工具"
+    },
+    {
+      "action": "event.subscribe",
+      "definedBy": "org.insertall.spec.event",
+      "risk": "low",
+      "defaultConfirmation": "allow_session",
+      "description": "订阅清单显式声明的事件主题"
+    },
+    {
+      "action": "notes.read",
+      "definedBy": "org.insertall.spec.notes",
+      "risk": "low",
+      "defaultConfirmation": "allow_session",
+      "description": "读取笔记内容"
+    },
+    {
+      "action": "notes.write",
+      "definedBy": "org.insertall.spec.notes",
+      "risk": "medium",
+      "defaultConfirmation": "allow_once",
+      "description": "创建、修改或删除笔记"
+    },
+    {
+      "action": "notification.read",
+      "definedBy": "org.insertall.spec.notification",
+      "risk": "low",
+      "defaultConfirmation": "allow_session",
+      "description": "读取本地通知记录"
+    },
+    {
+      "action": "notification.write",
+      "definedBy": "org.insertall.spec.notification",
+      "risk": "medium",
+      "defaultConfirmation": "allow_once",
+      "description": "发送或清理通知"
+    },
+    {
+      "action": "tasks.read",
+      "definedBy": "org.insertall.spec.tasks",
+      "risk": "low",
+      "defaultConfirmation": "allow_session",
+      "description": "读取任务列表与统计"
+    },
+    {
+      "action": "tasks.write",
+      "definedBy": "org.insertall.spec.tasks",
+      "risk": "medium",
+      "defaultConfirmation": "allow_once",
+      "description": "创建、完成、重开或删除任务"
+    }
+  ],
+  "extensionPoints": [
+    {
+      "id": "org.insertall.ui.sidebar",
+      "capabilityApi": "1.0",
+      "cardinality": "multiple",
+      "conflictPolicy": "all",
+      "description": "侧边栏区域，可挂 resource-list 与 prompt-form"
+    },
+    {
+      "id": "org.insertall.ui.feed",
+      "capabilityApi": "1.0",
+      "cardinality": "multiple",
+      "conflictPolicy": "all",
+      "description": "主区信息流，可挂 resource-list 与 prompt-form"
+    }
+  ],
+  "exampleCapabilities": [
+    {
+      "kind": "tool",
+      "id": "org.insertall.plugins.notes.create",
+      "capabilityApi": "1.0",
+      "permission": "notes.write",
+      "stability": "example"
+    },
+    {
+      "kind": "resource",
+      "id": "org.insertall.plugins.notes.list",
+      "capabilityApi": "1.0",
+      "permission": "notes.read",
+      "stability": "example"
+    },
+    {
+      "kind": "event",
+      "id": "org.insertall.plugins.notes.note-created",
+      "capabilityApi": "1.0",
+      "stability": "example"
+    },
+    {
+      "kind": "tool",
+      "id": "org.insertall.plugins.notifier.clear",
+      "capabilityApi": "1.0",
+      "permission": "notification.write",
+      "stability": "example"
+    },
+    {
+      "kind": "resource",
+      "id": "org.insertall.plugins.notifier.log",
+      "capabilityApi": "1.0",
+      "permission": "notification.read",
+      "stability": "example"
+    }
+  ],
+  "domainCapabilities": {
+    "note": "宿主自带领域能力。stability=host 表示 ID 与语义在 coreApi 1.x 内不复用、不改语义；第三方可直接声明依赖。",
+    "packages": [
+      {
+        "id": "org.insertall.spec.tasks",
+        "kind": "spec",
+        "version": "1.0.0"
+      },
+      {
+        "id": "org.insertall.plugins.tasks",
+        "kind": "plugin",
+        "version": "1.0.0"
+      }
+    ],
+    "tools": [
+      {
+        "id": "org.insertall.plugins.tasks.create",
+        "capabilityApi": "1.0",
+        "permission": "tasks.write",
+        "sideEffect": "write",
+        "idempotent": false
+      },
+      {
+        "id": "org.insertall.plugins.tasks.complete",
+        "capabilityApi": "1.0",
+        "permission": "tasks.write",
+        "sideEffect": "write",
+        "idempotent": true
+      },
+      {
+        "id": "org.insertall.plugins.tasks.reopen",
+        "capabilityApi": "1.0",
+        "permission": "tasks.write",
+        "sideEffect": "write",
+        "idempotent": true
+      },
+      {
+        "id": "org.insertall.plugins.tasks.remove",
+        "capabilityApi": "1.0",
+        "permission": "tasks.write",
+        "sideEffect": "write",
+        "idempotent": true
+      }
+    ],
+    "resources": [
+      {
+        "id": "org.insertall.plugins.tasks.list",
+        "capabilityApi": "1.0",
+        "permission": "tasks.read",
+        "valueShape": "Task[]"
+      },
+      {
+        "id": "org.insertall.plugins.tasks.summary",
+        "capabilityApi": "1.0",
+        "permission": "tasks.read",
+        "valueShape": "{date,total,open,done,overdue,dueToday}"
+      }
+    ],
+    "events": [
+      {
+        "id": "org.insertall.plugins.tasks.task-created",
+        "capabilityApi": "1.0",
+        "payload": "{task}"
+      },
+      {
+        "id": "org.insertall.plugins.tasks.task-completed",
+        "capabilityApi": "1.0",
+        "payload": "{task}"
+      }
+    ],
+    "dataShapes": {
+      "Task": {
+        "id": "string (task-<n>)",
+        "title": "string",
+        "status": "open | done",
+        "dueDate": "YYYY-MM-DD | null",
+        "createdAt": "ISO-8601",
+        "completedAt": "ISO-8601 | null"
+      }
+    }
+  },
+  "guarantees": {
+    "declarativeOnly": true,
+    "arbitraryCode": false,
+    "events": "volatile",
+    "idempotency": "side-effect steps require idempotencyKey",
+    "budgets": {
+      "maxSteps": 32,
+      "maxIfDepth": 8,
+      "maxExpressionNodes": 16,
+      "timeoutMs": 5000,
+      "maxTemplateBytes": 65536,
+      "maxTemplates": 128
+    }
+  }
+}

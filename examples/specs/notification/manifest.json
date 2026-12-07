@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "org.insertall.spec.notification",
+  "version": "1.0.0",
+  "kind": "spec",
+  "publisher": "org.insertall",
+  "coreApi": "1.0",
+  "displayName": "通知基础规范",
+  "description": "定义通知读取、发送和清理权限。",
+  "requires": [
+    {
+      "id": "org.insertall.spec.event",
+      "version": "^1.0.0"
+    }
+  ],
+  "defines": {
+    "permissions": [
+      {
+        "action": "notification.read",
+        "description": "读取本地通知记录",
+        "risk": "low",
+        "defaultConfirmation": "allow_session"
+      },
+      {
+        "action": "notification.write",
+        "description": "发送或清理通知",
+        "risk": "medium",
+        "defaultConfirmation": "allow_once"
+      }
+    ],
+    "events": [],
+    "extensionPoints": []
+  }
+}

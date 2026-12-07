@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>能力仓库 · MEMA</title>
+    <link rel="stylesheet" href="/repository.css" />
+    <script src="/repository.js" defer></script>
+  </head>
+  <body>
+    <svg class="icon-sprite" aria-hidden="true">
+      <symbol id="i-package" viewBox="0 0 24 24">
+        <path d="M12 3.2 20 7v10l-8 3.8L4 17V7z" />
+        <path d="M4 7l8 3.6L20 7M12 10.6V20.8" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3.5 19 6v5.4c0 4.4-2.8 7.7-7 9.1-4.2-1.4-7-4.7-7-9.1V6z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-code" viewBox="0 0 24 24">
+        <path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13" />
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path d="M10 14a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7L11.4 7" />
+        <path d="M14 10a4 4 0 0 0-5.7 0L5.7 12.6a4 4 0 0 0 5.7 5.7l1.2-1.2" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.2" />
+        <path d="m15.6 15.6 4 4" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 4.5 21 19.5H3z" />
+        <path d="M12 10v4.2M12 17h.01" />
+      </symbol>
+    </svg>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-word">MEMA</span>
+        <span class="brand-edition">能力仓库</span>
+        <a class="brand-link" href="/">← 工作台</a>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" aria-hidden="true"><use href="#i-search" /></svg>
+        <label class="visually-hidden" for="search">搜索插件、能力或发布者</label>
+        <input
+          id="search"
+          type="search"
+          class="search-input"
+          placeholder="搜索插件、能力或发布者"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <kbd class="search-kbd">/</kbd>
+      </div>
+
+      <div class="core-state" id="coreState">
+        <span class="dot" data-state="loading"></span>
+        <span id="coreLabel">连接本地核心</span>
+      </div>
+    </header>
+
+    <div class="body-frame">
+      <nav class="filters" aria-label="按类别筛选">
+        <p class="filters-title">分类</p>
+        <ul class="filter-list" id="filterList" role="tablist" aria-orientation="vertical"></ul>
+
+        <div class="filters-note">
+          <p class="note-title">数据来源</p>
+          <ul class="source-list" id="sourceList"></ul>
+        </div>
+      </nav>
+
+      <section class="list-pane" aria-label="包列表">
+        <div class="list-head">
+          <h1 class="list-title" id="listTitle">全部包</h1>
+          <span class="list-count" id="listCount"></span>
+        </div>
+        <ul class="package-list" id="packageList" role="listbox" tabindex="0" aria-activedescendant=""></ul>
+        <div class="pane-hint">
+          <span><kbd>↑</kbd><kbd>↓</kbd> 浏览</span>
+          <span><kbd>Enter</kbd> 查看权限</span>
+          <span><kbd>Esc</kbd> 清除搜索</span>
+        </div>
+      </section>
+
+      <section class="detail-pane" id="detailPane" aria-label="包详情" aria-live="polite">
+        <div class="detail-empty">
+          <p>选择一个包查看权限、依赖与信任状态。</p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="statusbar">
+      <span class="status-item" id="statusBoundary">
+        只读视图：安装、激活与撤销尚未接线
+      </span>
+      <span class="status-item status-mono" id="statusSnapshot"></span>
+    </footer>
+  </body>
+</html>

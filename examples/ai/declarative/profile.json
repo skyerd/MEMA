@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "ai-declarative",
+  "description": "AI 生成声明式插件的最小 Profile：只开放笔记只读能力。",
+  "coreApi": "^1.0",
+  "packages": [
+    {
+      "id": "org.example.providers.notes",
+      "version": "^0.1.0"
+    }
+  ],
+  "settings": {
+    "ui": {
+      "shell": "reference"
+    }
+  }
+}

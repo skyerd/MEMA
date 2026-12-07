@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "tools": {
+    "org.example.plugins.declarative-report.build": {
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "count": { "type": "number" },
+          "summary": { "type": "string" }
+        },
+        "required": ["count", "summary"],
+        "additionalProperties": false
+      },
+      "steps": [
+        {
+          "id": "items",
+          "kind": "resource.read",
+          "resourceId": "org.example.plugins.declarative-report.items",
+          "resource": ""
+        },
+        {
+          "id": "count",
+          "kind": "transform",
+          "expression": { "op": "length", "args": [{ "var": "$steps.items" }] }
+        },
+        {
+          "id": "summary",
+          "kind": "prompt.render",
+          "template": "templates/report.txt",
+          "vars": {
+            "count": { "var": "$steps.count" }
+          }
+        }
+      ],
+      "output": {
+        "object": {
+          "count": { "var": "$steps.count" },
+          "summary": { "var": "$steps.summary" }
+        }
+      },
+      "idempotency": "forbidden"
+    }
+  },
+  "resources": {
+    "org.example.plugins.declarative-report.items": {
+      "permission": "notes.read",
+      "description": "报告条目（静态只读数据）",
+      "value": [
+        { "title": "周报", "status": "ready" },
+        { "title": "月报", "status": "ready" }
+      ]
+    }
+  },
+  "triggers": []
+}

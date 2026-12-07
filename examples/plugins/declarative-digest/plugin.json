@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "tools": {
+    "org.example.plugins.declarative-digest.run": {
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "status": { "type": "string" }
+        },
+        "required": ["title", "body", "status"],
+        "additionalProperties": false
+      },
+      "steps": [
+        {
+          "id": "notes",
+          "kind": "resource.read",
+          "resourceId": "org.insertall.plugins.notes.list",
+          "resource": ""
+        },
+        {
+          "id": "summary",
+          "kind": "prompt.render",
+          "template": "templates/summary.txt",
+          "vars": {
+            "count": { "op": "length", "args": [{ "var": "$steps.notes" }] },
+            "titles": { "var": "$steps.notes" }
+          }
+        },
+        {
+          "id": "notify",
+          "kind": "tool.invoke",
+          "toolId": "org.example.plugins.declarative-digest.notify",
+          "input": {
+            "object": {
+              "body": { "var": "$steps.summary" }
+            }
+          }
+        }
+      ],
+      "output": {
+        "object": {
+          "title": "每日摘要",
+          "body": { "var": "$steps.summary" },
+          "status": { "var": "$steps.notify" }
+        }
+      },
+      "timeoutMs": 5000,
+      "idempotency": "required"
+    },
+    "org.example.plugins.declarative-digest.notify": {
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "steps": [
+        { "id": "seed", "kind": "const", "value": "ready" }
+      ],
+      "output": { "var": "$steps.seed" },
+      "idempotency": "forbidden"
+    }
+  },
+  "resources": {
+    "org.example.plugins.declarative-digest.recent": {
+      "permission": "notes.read",
+      "value": []
+    }
+  },
+  "triggers": [
+    {
+      "id": "on_note_created",
+      "kind": "event",
+      "event": "org.insertall.plugins.notes.note-created",
+      "tool": "org.example.plugins.declarative-digest.run",
+      "input": { "var": "$event" },
+      "idempotencyKey": { "var": "$event.id" },
+      "concurrency": "serial",
+      "queueLimit": 16
+    }
+  ]
+}

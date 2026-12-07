@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://insertall.dev/schemas/catalog-v2.json",
+  "title": "InsertAll Signed Catalog v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "packages"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "name": { "type": "string" },
+    "packages": {
+      "type": "array",
+      "items": { "$ref": "https://insertall.dev/schemas/package-release-1.json" }
+    }
+  }
+}

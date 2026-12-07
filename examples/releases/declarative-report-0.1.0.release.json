@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "trustDomain": "insertall",
+  "id": "org.example.plugins.declarative-report",
+  "version": "0.1.0",
+  "kind": "plugin",
+  "publisher": "org.example",
+  "artifact": {
+    "uri": "declarative-report-0.1.0.iapkg",
+    "digest": "sha256:0ca8dcc31f31305e848d9352e24c05ac4a58378c1d16fe2d855141ea6b991c3b",
+    "sizeBytes": 4409
+  },
+  "manifestDigest": "sha256:37c872b06286654c52d954ada32654439fa08808d6cc90db00885c309d17b034",
+  "signatures": [
+    {
+      "algorithm": "ed25519",
+      "keyId": "sha256:f5abf993bb95dd119c200579201922dd3d073bbddda0746c26f24b2e880dffaf",
+      "signature": "MEII4FW03IpLk7e1-KnssU7gJ2JVW0mmOlF34YdE-J92OiNsw_FfC1LXliE2yJ2LFurDGcgzJx-ifWPm3i5_Aw"
+    }
+  ]
+}
