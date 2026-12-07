@@ -112,7 +112,7 @@ npm run cli -- capabilities --catalog examples/catalog.local.json --profile exam
 - [工作区约束](AGENTS.md)
 - [贡献与评审](CONTRIBUTING.md)
 
-当前注册 437 个顶层测试。2026-12-07 在 Windows 22.23.3 上执行全量回归：通过 427、跳过 10（win32 不支持的 Unix socket 正向用例）、失败 0。平台支持按路线 A：目标平台为 Linux/WSL2，Windows 原生不作为支持目标。GitHub Actions 已实际执行并通过（Ubuntu 24.04 / Node 22.11.0，437/437 通过、0 失败，提交 `3039566`）：https://github.com/skyerd/MEMA/actions/runs/47856787006 。最新管理页浏览器验收、真实硬件和生产环境验收仍未声明通过；分支保护与必填检查尚未配置。
+当前注册 437 个顶层测试。2026-12-07 在 Windows 22.23.3 上执行全量回归：通过 427、跳过 10（win32 不支持的 Unix socket 正向用例）、失败 0。平台支持按路线 A：目标平台为 Linux/WSL2，Windows 原生不作为支持目标。GitHub Actions 已实际执行并通过（Ubuntu 24.04 / Node 22.11.0，437/437 通过、0 失败，提交 `3039566`）：https://github.com/skyerd/MEMA/actions/runs/47856787006 。最新管理页浏览器验收、真实硬件和生产环境验收仍未声明通过；`main` 已启用分支保护，必填检查为 `verify`。
 
 ## 许可证
 
