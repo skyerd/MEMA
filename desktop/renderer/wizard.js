@@ -19,6 +19,7 @@ const state = {
   root: "",
   mode: "user",
   protocols: new Set(),
+  plugins: new Set(),
   screen: "welcome",
   probe: null,
   result: null,
@@ -167,6 +168,7 @@ function renderProtocols() {
   state.protocols.clear();
   for (const protocol of state.data.protocols) {
     const label = document.createElement("label");
+    label.className = "component";
     const input = document.createElement("input");
     input.type = "checkbox";
     input.value = protocol.id;
@@ -174,35 +176,92 @@ function renderProtocols() {
     input.addEventListener("change", () => {
       if (input.checked) state.protocols.add(protocol.id);
       else state.protocols.delete(protocol.id);
+      updateProtocolCount();
     });
     state.protocols.add(protocol.id);
 
     const text = document.createElement("div");
+    text.className = "component-text";
     const name = document.createElement("strong");
     name.textContent = protocol.name;
     const summary = document.createElement("p");
     summary.textContent = protocol.summary;
-    text.append(name, summary);
+    const code = document.createElement("code");
+    code.textContent = protocol.id;
+    text.append(name, summary, code);
     label.append(input, text);
     container.append(label);
   }
+  updateProtocolCount();
+}
+
+function updateProtocolCount() {
+  const total = state.data.protocols.length;
+  $("protocol-count").textContent = `${state.protocols.size}/${total} 个`;
 }
 
 function renderPlugins() {
-  const list = $("plugins");
-  list.replaceChildren();
+  const container = $("plugins");
+  container.replaceChildren();
+  state.plugins.clear();
   const plugins = installablePlugins();
-  $("plugin-count").textContent = `${plugins.length} 个`;
   for (const plugin of plugins) {
-    addListRow(list, plugin.id, `v${plugin.version} · 声明式`);
+    const label = document.createElement("label");
+    label.className = "component";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = plugin.id;
+    input.checked = true;
+    input.addEventListener("change", () => {
+      if (input.checked) state.plugins.add(plugin.id);
+      else state.plugins.delete(plugin.id);
+      updatePluginCount();
+    });
+    state.plugins.add(plugin.id);
+
+    const text = document.createElement("div");
+    text.className = "component-text";
+    const name = document.createElement("strong");
+    name.textContent = plugin.displayName || plugin.id;
+    const description = document.createElement("p");
+    description.textContent = plugin.description || "声明式插件";
+    const code = document.createElement("code");
+    code.textContent = `${plugin.id} · v${plugin.version}`;
+    text.append(name, description, code);
+    label.append(input, text);
+    container.append(label);
   }
   const skipped = state.data.availablePlugins.length - plugins.length;
   if (skipped > 0) {
     const note = document.createElement("p");
     note.className = "hint";
-    note.textContent = `另有 ${skipped} 个非声明式插件不会由安装程序自动写入。`;
-    list.append(note);
+    note.textContent = `另有 ${skipped} 个非声明式插件不在此安装器范围内。`;
+    container.append(note);
   }
+  updatePluginCount();
+}
+
+function updatePluginCount() {
+  const total = installablePlugins().length;
+  $("plugin-count").textContent = `${state.plugins.size}/${total} 个`;
+}
+
+function setAllPlugins(checked) {
+  for (const input of $("plugins").querySelectorAll("input[type=checkbox]")) {
+    input.checked = checked;
+    if (checked) state.plugins.add(input.value);
+    else state.plugins.delete(input.value);
+  }
+  updatePluginCount();
+}
+
+function setAllProtocols(checked) {
+  for (const input of $("protocols").querySelectorAll("input[type=checkbox]")) {
+    input.checked = checked;
+    if (checked) state.protocols.add(input.value);
+    else state.protocols.delete(input.value);
+  }
+  updateProtocolCount();
 }
 
 function selectMode(mode) {
@@ -217,8 +276,8 @@ function updateComponents() {
   const developer = state.mode === "developer";
   $("protocols-card").hidden = !developer;
   $("components-lead").textContent = developer
-    ? "开发者模式会复制所选协议与 Schema；声明式插件始终安装。"
-    : "使用者模式会安装以下声明式插件；协议与 Schema 仅在开发者模式提供。";
+    ? "选择运行组件和开发资源。运行组件写入 packages/，开发资源写入 protocols/。"
+    : "选择要安装的运行组件。使用者模式不会写入协议与 Schema。";
 }
 
 function renderReview() {
@@ -226,9 +285,31 @@ function renderReview() {
   summary.replaceChildren();
   addRow(summary, "安装位置", state.root);
   addRow(summary, "安装类型", state.mode === "developer" ? "开发者" : "使用者");
-  addRow(summary, "插件", `${installablePlugins().length} 个声明式插件`);
-  const protocols = state.mode === "developer" ? [...state.protocols] : [];
-  addRow(summary, "协议与 Schema", protocols.length > 0 ? protocols.join("、") : "不安装");
+  const selectedPlugins = installablePlugins().filter((plugin) => state.plugins.has(plugin.id));
+  addRow(
+    summary,
+    "运行组件",
+    selectedPlugins.length === 0
+      ? "不安装"
+      : `${selectedPlugins.length} 个：${selectedPlugins
+          .map((plugin) => plugin.displayName || plugin.id)
+          .join("、")}`
+  );
+  const selectedProtocols =
+    state.mode === "developer"
+      ? state.data.protocols.filter((protocol) => state.protocols.has(protocol.id))
+      : [];
+  addRow(
+    summary,
+    "开发资源",
+    state.mode === "developer"
+      ? selectedProtocols.length === 0
+        ? "不安装"
+        : `${selectedProtocols.length} 个：${selectedProtocols
+            .map((protocol) => protocol.name)
+            .join("、")}`
+      : "使用者模式不安装"
+  );
 }
 
 function resetProgress() {
@@ -276,8 +357,8 @@ function renderDone(result) {
   summary.replaceChildren();
   addRow(summary, "版本", app.version);
   addRow(summary, "安装位置", app.root);
-  addRow(summary, "插件", `${result.plugins.length} 个`);
-  addRow(summary, "协议与 Schema", `${result.protocols.length} 个`);
+  addRow(summary, "运行组件", `${result.plugins.length} 个`);
+  addRow(summary, "开发资源", `${result.protocols.length} 个`);
 }
 
 let probeTimer = null;
@@ -293,6 +374,7 @@ async function probe() {
   if (!target) {
     status.className = "status error";
     status.textContent = "请输入安装路径";
+    $("root-notice").hidden = true;
     return;
   }
 
@@ -307,14 +389,24 @@ async function probe() {
       status.className = "status success";
       status.textContent = "路径可用";
       $("btn-location-next").disabled = false;
+      const installed = currentApp();
+      const notice = $("root-notice");
+      if (installed && result.path === installed.root) {
+        notice.hidden = false;
+        notice.textContent = "检测到已有安装：将覆盖程序文件，保留 data/。";
+      } else {
+        notice.hidden = true;
+      }
     } else {
       status.className = "status error";
       status.textContent = result.reason || "路径不可用";
+      $("root-notice").hidden = true;
     }
   } catch (error) {
     if (sequence !== probeSequence) return;
     status.className = "status error";
     status.textContent = cleanError(error);
+    $("root-notice").hidden = true;
   }
 }
 
@@ -335,6 +427,7 @@ async function install() {
     const result = await api.install({
       root: state.root,
       mode: state.mode,
+      plugins: [...state.plugins],
       protocols: state.mode === "developer" ? [...state.protocols] : []
     });
     state.result = result;
@@ -416,6 +509,7 @@ async function repair() {
   state.mode = app.mode;
   state.data = await api.describe();
   state.protocols = new Set((state.data.state.protocols || []).map((item) => item.id));
+  state.plugins = new Set((state.data.state.plugins || []).map((item) => item.id));
   await install();
 }
 
@@ -482,6 +576,11 @@ function bind() {
     if (event.key === "Enter" && state.probe) showScreen("mode");
   });
 
+  $("btn-default-root").addEventListener("click", () => {
+    $("root").value = state.data.suggestedRoot;
+    void probe();
+  });
+
   $("btn-location-next").addEventListener("click", () => {
     if (!state.probe) return;
     state.root = state.probe.path;
@@ -501,6 +600,11 @@ function bind() {
     renderReview();
     showScreen("review");
   });
+
+  $("plugins-all").addEventListener("click", () => setAllPlugins(true));
+  $("plugins-none").addEventListener("click", () => setAllPlugins(false));
+  $("protocols-all").addEventListener("click", () => setAllProtocols(true));
+  $("protocols-none").addEventListener("click", () => setAllProtocols(false));
 
   for (const button of document.querySelectorAll("[data-back]")) {
     button.addEventListener("click", () => showScreen(button.dataset.back));
@@ -525,7 +629,7 @@ async function init() {
     state.data = data;
     $("version").textContent = `v${info.version}`;
     $("license-text").textContent = info.license || "MIT License";
-    $("suggested").textContent = `建议安装到 ${data.suggestedRoot}`;
+    $("suggested").textContent = `默认位置：${data.suggestedRoot}`;
 
     const existing = data.state && data.state.app ? data.state.app : null;
     state.root = existing ? existing.root : data.suggestedRoot;

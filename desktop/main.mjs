@@ -210,9 +210,12 @@ function registerIpc() {
     const protocols = Array.isArray(request.protocols)
       ? request.protocols.filter((item) => typeof item === "string")
       : [];
+    const plugins = Array.isArray(request.plugins)
+      ? request.plugins.filter((item) => typeof item === "string")
+      : undefined;
     closeWorkbench();
     return (await getSetupService()).install(
-      { root, mode, protocols },
+      { root, mode, protocols, ...(plugins !== undefined ? { plugins } : {}) },
       { onProgress: (stage) => event.sender.send("setup:progress", stage) }
     );
   });
@@ -228,10 +231,20 @@ function registerIpc() {
   ipcMain.handle("app:open-installed", async (_event, root) => launchInstalled(root));
 
   ipcMain.handle("dialog:chooseFolder", async (_event, defaultPath) => {
+    let startPath;
+    if (typeof defaultPath === "string" && defaultPath) {
+      let current = defaultPath;
+      while (!existsSync(current)) {
+        const parent = dirname(current);
+        if (parent === current) break;
+        current = parent;
+      }
+      startPath = existsSync(current) ? current : undefined;
+    }
     const result = await dialog.showOpenDialog(mainWindow, {
       title: "选择 MEMA 安装位置",
-      defaultPath: typeof defaultPath === "string" && defaultPath ? defaultPath : undefined,
-      properties: ["openDirectory", "createDirectory"]
+      defaultPath: startPath,
+      properties: ["openDirectory", "createDirectory", "promptToCreate"]
     });
     return result.canceled ? null : result.filePaths[0];
   });

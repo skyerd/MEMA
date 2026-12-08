@@ -54,6 +54,8 @@ export interface InstallRequest {
   root: string;
   mode: InstallMode;
   protocols?: string[];
+  /** 可选插件 ID 列表；省略时安装全部声明式插件，空数组表示不装插件。 */
+  plugins?: string[];
 }
 
 export interface InstallOptions {
@@ -180,7 +182,13 @@ export class SetupService {
     version: string;
     state: SetupState;
     protocols: ProtocolDefinition[];
-    availablePlugins: Array<{ id: string; version: string; declarative: boolean }>;
+    availablePlugins: Array<{
+      id: string;
+      version: string;
+      declarative: boolean;
+      displayName: string;
+      description: string;
+    }>;
   }> {
     const state = await this.readState();
     const availablePlugins = await this.scanPlugins();
@@ -193,7 +201,9 @@ export class SetupService {
       availablePlugins: availablePlugins.map((plugin) => ({
         id: plugin.id,
         version: plugin.version,
-        declarative: plugin.declarative
+        declarative: plugin.declarative,
+        displayName: plugin.displayName,
+        description: plugin.description
       }))
     };
   }
@@ -248,7 +258,19 @@ export class SetupService {
     progress("校验安装位置");
 
     const selected = mode === "developer" ? this.selectProtocols(request.protocols ?? []) : [];
-    const plugins = (await this.scanPlugins()).filter((plugin) => plugin.declarative);
+    const declarativePlugins = (await this.scanPlugins()).filter((plugin) => plugin.declarative);
+    let plugins = declarativePlugins;
+    if (request.plugins !== undefined) {
+      const requested = new Set(request.plugins);
+      const known = new Set(declarativePlugins.map((plugin) => plugin.id));
+      const unknown = [...requested].filter((id) => !known.has(id));
+      if (unknown.length > 0) {
+        throw new CoreError("SETUP_PLUGIN_UNKNOWN", "Unknown or non-declarative plugin", {
+          ids: unknown
+        });
+      }
+      plugins = declarativePlugins.filter((plugin) => requested.has(plugin.id));
+    }
     const existed = await exists(root);
 
     try {
@@ -473,7 +495,15 @@ export class SetupService {
   }
 
   private async scanPlugins(): Promise<
-    Array<{ id: string; version: string; declarative: boolean; dirName: string; sourcePath: string }>
+    Array<{
+      id: string;
+      version: string;
+      declarative: boolean;
+      displayName: string;
+      description: string;
+      dirName: string;
+      sourcePath: string;
+    }>
   > {
     const directory = join(this.sourceRoot, "examples", "plugins");
     let entries: string[];
@@ -486,6 +516,8 @@ export class SetupService {
       id: string;
       version: string;
       declarative: boolean;
+      displayName: string;
+      description: string;
       dirName: string;
       sourcePath: string;
     }> = [];
@@ -496,6 +528,11 @@ export class SetupService {
         if (!isPlainRecord(manifest)) continue;
         const id = typeof manifest.id === "string" ? manifest.id : "";
         const version = typeof manifest.version === "string" ? manifest.version : "0.0.0";
+        const displayName =
+          typeof manifest.displayName === "string" && manifest.displayName.length > 0
+            ? manifest.displayName
+            : id;
+        const description = typeof manifest.description === "string" ? manifest.description : "";
         const runtime = isPlainRecord(manifest.runtime) ? manifest.runtime : {};
         const runtimeId = typeof runtime.id === "string" ? runtime.id : "";
         if (!id) continue;
@@ -503,6 +540,8 @@ export class SetupService {
           id,
           version,
           declarative: runtimeId === "org.insertall.runtime.declarative",
+          displayName,
+          description,
           dirName,
           sourcePath: join(directory, dirName)
         });

@@ -132,9 +132,13 @@ test("开发者模式按选择复制协议文件，未选择的不落盘", async
     const state = await service.install({
       root: target,
       mode: "developer",
-      protocols: ["core.manifest", "declarative"]
+      protocols: ["core.manifest", "declarative"],
+      plugins: ["org.example.plugins.declarative-brief"]
     });
     assert.equal(state.protocols.length, 2);
+    assert.equal(state.plugins.length, 1);
+    assert.equal(state.plugins[0]?.id, "org.example.plugins.declarative-brief");
+    assert.deepEqual((await readdir(join(target, "packages"))).sort(), ["declarative-brief"]);
     assert.ok((await stat(join(target, "protocols", "core.manifest", "docs", "PROTOCOL.md"))).isFile());
     assert.ok((await stat(join(target, "protocols", "declarative", "docs", "M2D_DECLARATIVE_RUNTIME.md"))).isFile());
     assert.ok(
@@ -151,6 +155,10 @@ test("未知协议被拒绝，且不留半成品目录", async () => {
     await assert.rejects(
       () => service.install({ root: target, mode: "developer", protocols: ["nope"] }),
       (error: { code?: string }) => error.code === "SETUP_PROTOCOL_UNKNOWN"
+    );
+    await assert.rejects(
+      () => service.install({ root: target, mode: "user", plugins: ["nope"] }),
+      (error: { code?: string }) => error.code === "SETUP_PLUGIN_UNKNOWN"
     );
     await assert.rejects(() => stat(target), (error: { code?: string }) => error.code === "ENOENT");
   });

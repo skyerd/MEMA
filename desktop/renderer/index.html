@@ -156,14 +156,18 @@
           <section class="screen" data-screen="location" hidden>
             <p class="eyebrow">第 2 步</p>
             <h1>安装位置</h1>
-            <p class="lead">选择一个空目录或已有的 MEMA 安装目录。安装程序不会写入系统目录。</p>
+            <p class="lead">选择一个空目录或已有的 MEMA 安装目录。安装程序只写入这个目录，不修改系统环境变量或注册表。</p>
             <label class="field-label" for="root">目标目录</label>
             <div class="field-row">
               <input id="root" spellcheck="false" autocomplete="off" />
               <button class="btn secondary" id="btn-browse">浏览…</button>
             </div>
+            <div class="field-hint-row">
+              <button class="mini" id="btn-default-root" type="button">使用默认位置</button>
+              <span class="hint" id="suggested"></span>
+            </div>
             <p class="status" id="probe-status"></p>
-            <p class="hint" id="suggested"></p>
+            <div class="notice" id="root-notice" hidden></div>
             <div class="actions">
               <button class="btn ghost" data-back="license">返回</button>
               <button class="btn primary" id="btn-location-next" disabled>继续</button>
@@ -199,20 +203,31 @@
 
           <section class="screen" data-screen="components" hidden>
             <p class="eyebrow">第 4 步</p>
-            <h1>组件</h1>
+            <h1>选择内容</h1>
             <p class="lead" id="components-lead"></p>
-
-            <div class="card" id="protocols-card" hidden>
-              <div class="card-head"><h2>协议与 Schema</h2><span class="badge">可选</span></div>
-              <div class="checklist" id="protocols"></div>
-            </div>
 
             <div class="card">
               <div class="card-head">
-                <h2>将安装的插件</h2>
-                <span class="badge" id="plugin-count"></span>
+                <h2>运行组件</h2>
+                <div class="head-actions">
+                  <span class="badge" id="plugin-count"></span>
+                  <button class="mini" id="plugins-all" type="button">全选</button>
+                  <button class="mini" id="plugins-none" type="button">清空</button>
+                </div>
               </div>
-              <div class="list" id="plugins"></div>
+              <div class="checklist" id="plugins"></div>
+            </div>
+
+            <div class="card" id="protocols-card" hidden>
+              <div class="card-head">
+                <h2>开发资源</h2>
+                <div class="head-actions">
+                  <span class="badge" id="protocol-count"></span>
+                  <button class="mini" id="protocols-all" type="button">全选</button>
+                  <button class="mini" id="protocols-none" type="button">清空</button>
+                </div>
+              </div>
+              <div class="checklist" id="protocols"></div>
             </div>
 
             <div class="actions">

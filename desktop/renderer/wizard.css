@@ -451,6 +451,32 @@ h2 { margin: 0; font-size: 15px; }
 .status.error { color: var(--danger); }
 .status.success { color: var(--accent-strong); }
 
+.field-hint-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+
+.mini {
+  appearance: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: #475467;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mini:hover { background: #f8fafc; border-color: #cfd7e3; }
+
+.notice {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #f5e4b8;
+  background: #fffbeb;
+  color: #8a6116;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
 /* ---------- 类型选择 ---------- */
 
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -531,6 +557,18 @@ h2 { margin: 0; font-size: 15px; }
 .checklist input { margin-top: 3px; accent-color: var(--accent); }
 .checklist strong { display: block; font-size: 13px; }
 .checklist p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+
+.component-text { min-width: 0; }
+.component-text strong { display: block; font-size: 13.5px; }
+.component-text p { margin: 3px 0 5px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.component-text code {
+  color: #98a2b3;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  word-break: break-all;
+}
+
+.head-actions { display: flex; align-items: center; gap: 8px; }
 
 /* ---------- 摘要 ---------- */
 
