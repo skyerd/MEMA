@@ -29,11 +29,6 @@
           <div class="step" data-step="done"><b>8</b><span>完成</span></div>
         </nav>
 
-        <div class="rail-note">
-          <strong>本地安装</strong>
-          <p>不需要联网，所有文件写入你选择的目录；卸载时可保留插件数据。</p>
-        </div>
-
         <div class="rail-foot">
           <span id="version">v0.1.0</span>
           <span>MEMA Installer</span>
@@ -58,34 +53,8 @@
           <section class="screen" data-screen="welcome">
             <div id="welcome-new">
               <p class="eyebrow">欢迎</p>
-              <h1>把 MEMA 装到这台电脑</h1>
-              <p class="lead">
-                一个模块化插件基板。安装程序会创建独立工作区、复制声明式插件，并写入可读的安装清单。
-              </p>
-
-              <div class="feature-grid">
-                <article class="feature">
-                  <span class="feature-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/></svg>
-                  </span>
-                  <h3>独立目录</h3>
-                  <p>安装到你选择的位置，卸载只处理带 MEMA 清单的目录。</p>
-                </article>
-                <article class="feature">
-                  <span class="feature-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
-                  </span>
-                  <h3>声明式插件</h3>
-                  <p>只安装 JSON、Schema 与 UI 描述，不执行插件里的任意代码。</p>
-                </article>
-                <article class="feature">
-                  <span class="feature-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-                  </span>
-                  <h3>可修复可卸载</h3>
-                  <p>安装状态保存在本机，可随时回到这里修复、打开或卸载。</p>
-                </article>
-              </div>
+              <h1>安装 MEMA</h1>
+              <p class="lead">本地安装 · 声明式插件 · 可随时修复或卸载。</p>
 
               <div class="actions">
                 <button class="btn primary" id="btn-start">开始安装</button>
@@ -134,14 +103,14 @@
                 <button class="btn danger-ghost" id="btn-uninstall">卸载</button>
                 <button class="btn secondary" id="btn-reinstall">重新安装</button>
               </div>
-              <p class="hint">打开的是参考工作台（demo）；安装包布局的启动链仍在开发中。</p>
+              <p class="hint">当前打开参考工作台（demo）。</p>
             </div>
           </section>
 
           <section class="screen" data-screen="license" hidden>
             <p class="eyebrow">第 1 步</p>
             <h1>许可协议</h1>
-            <p class="lead">MEMA 使用 MIT 许可证。继续前请阅读并同意。</p>
+            <p class="lead">MEMA 使用 MIT 许可证，继续前请同意。</p>
             <pre class="license" id="license-text"></pre>
             <label class="check">
               <input type="checkbox" id="accept-license" />
@@ -156,7 +125,7 @@
           <section class="screen" data-screen="location" hidden>
             <p class="eyebrow">第 2 步</p>
             <h1>安装位置</h1>
-            <p class="lead">选择一个空目录或已有的 MEMA 安装目录。安装程序只写入这个目录，不修改系统环境变量或注册表。</p>
+            <p class="lead">选择安装目录，不会修改系统环境变量或注册表。</p>
             <label class="field-label" for="root">目标目录</label>
             <div class="field-row">
               <input id="root" spellcheck="false" autocomplete="off" />
@@ -177,7 +146,7 @@
           <section class="screen" data-screen="mode" hidden>
             <p class="eyebrow">第 3 步</p>
             <h1>安装类型</h1>
-            <p class="lead">使用者模式只装运行所需的声明式插件；开发者模式额外提供协议、Schema 与示例。</p>
+            <p class="lead">使用者只装运行组件；开发者额外包含协议与 Schema。</p>
             <div class="choices">
               <button class="choice selected" data-mode="user">
                 <span class="choice-icon" aria-hidden="true">
@@ -239,7 +208,7 @@
           <section class="screen" data-screen="review" hidden>
             <p class="eyebrow">第 5 步</p>
             <h1>确认安装</h1>
-            <p class="lead">检查下面的摘要，确认后开始写入。已有安装会被覆盖，data/ 不会被删除。</p>
+            <p class="lead">确认摘要后开始写入，已有 data/ 不会被删除。</p>
             <dl class="summary" id="summary"></dl>
             <div class="actions">
               <button class="btn ghost" data-back="components">返回</button>

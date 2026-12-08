@@ -265,10 +265,10 @@ function registerIpc() {
 function createWindow() {
   debugLog("create-window");
   mainWindow = new BrowserWindow({
-    width: 1040,
-    height: 760,
-    minWidth: 900,
-    minHeight: 680,
+    width: 800,
+    height: 540,
+    minWidth: 720,
+    minHeight: 480,
     title: "MEMA 安装程序",
     backgroundColor: "#0f1115",
     show: false,

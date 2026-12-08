@@ -254,13 +254,6 @@ function renderPlugins() {
     label.append(input, text);
     container.append(label);
   }
-  const skipped = state.data.availablePlugins.length - plugins.length;
-  if (skipped > 0) {
-    const note = document.createElement("p");
-    note.className = "hint";
-    note.textContent = `另有 ${skipped} 个非声明式插件不在此安装器范围内。`;
-    container.append(note);
-  }
   updatePluginCount();
 }
 
@@ -299,8 +292,8 @@ function updateComponents() {
   const developer = state.mode === "developer";
   $("protocols-card").hidden = !developer;
   $("components-lead").textContent = developer
-    ? "选择运行组件和开发资源。运行组件写入 packages/，开发资源写入 protocols/。"
-    : "选择要安装的运行组件。使用者模式不会写入协议与 Schema。";
+    ? "选择运行组件和开发资源。"
+    : "选择要安装的运行组件。";
 }
 
 function renderReview() {

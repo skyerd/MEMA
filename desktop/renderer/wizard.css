@@ -728,3 +728,112 @@ h2 { margin: 0; font-size: 14.5px; font-weight: 650; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- 紧凑启动器：短小精悍 ---------- */
+
+.app { grid-template-columns: 196px minmax(0, 1fr); }
+.rail { padding: 18px 10px 12px; }
+.brand { gap: 9px; padding: 0 6px; }
+.mark { width: 32px; height: 32px; border-radius: 9px; font-size: 16px; }
+.brand-text strong { font-size: 13.5px; }
+.brand-text span { font-size: 10.5px; }
+.steps { margin-top: 20px; gap: 1px; }
+.step { padding: 6px 8px; gap: 8px; font-size: 11.5px; border-radius: 7px; }
+.step b { width: 19px; height: 19px; font-size: 9.5px; }
+.rail-foot { padding-top: 8px; font-size: 9.5px; }
+
+.topbar { height: 50px; padding: 0 26px; }
+.topbar-text span { font-size: 9.5px; }
+.topbar-text strong { font-size: 12.5px; }
+.status-chip { padding: 4px 9px; font-size: 10.5px; }
+.scroll { padding: 24px 30px 26px; }
+.screen { max-width: 680px; }
+
+.eyebrow { font-size: 9.5px; margin-bottom: 7px; letter-spacing: 0.14em; }
+h1 { font-size: 21px; margin-bottom: 7px; }
+h2 { font-size: 12.5px; }
+.lead { font-size: 11.5px; margin-bottom: 14px; line-height: 1.6; }
+.actions { margin-top: 16px; gap: 6px; }
+.btn { padding: 7px 13px; font-size: 11.5px; border-radius: 7px; }
+
+.status-hero { padding: 14px 16px; gap: 12px; border-radius: 14px; margin-bottom: 10px; }
+.status-icon { width: 36px; height: 36px; }
+.status-icon svg { width: 18px; height: 18px; }
+.status-main h1 { font-size: 18px; margin: 3px 0 2px; }
+.chip { font-size: 9.5px; padding: 1px 7px; }
+.path { font-size: 10px; }
+.stats-grid { gap: 7px; margin-bottom: 10px; }
+.stat { padding: 9px 10px; border-radius: 10px; }
+.stat span { font-size: 9.5px; }
+.stat strong { font-size: 15px; margin: 4px 0 1px; }
+.stat small { font-size: 9.5px; }
+
+.card { padding: 12px 14px; margin-bottom: 8px; border-radius: 12px; }
+.card-head { margin-bottom: 6px; }
+.badge { font-size: 9.5px; padding: 1px 7px; }
+.row { padding: 7px 0; font-size: 11px; }
+.row code { font-size: 10.5px; }
+.hint { font-size: 10.5px; }
+.empty { font-size: 11px; padding: 8px 0; }
+
+.field-label { font-size: 11px; margin-bottom: 5px; }
+#root { padding: 8px 10px; font-size: 11px; }
+.status { font-size: 11px; margin-top: 6px; }
+.mini { font-size: 9.5px; padding: 3px 7px; }
+.notice { font-size: 10.5px; padding: 8px 10px; margin-top: 8px; }
+
+.choices { gap: 8px; }
+.choice { padding: 13px 14px; border-radius: 12px; }
+.choice-icon { width: 26px; height: 26px; margin-bottom: 8px; border-radius: 7px; }
+.choice strong { font-size: 12.5px; margin-bottom: 3px; }
+.choice p { font-size: 10.5px; line-height: 1.5; }
+.choice .tag { top: 10px; right: 10px; font-size: 9px; padding: 1px 6px; }
+
+.license { max-height: 170px; padding: 12px; font-size: 10px; line-height: 1.55; margin-bottom: 10px; }
+.check { font-size: 11px; gap: 7px; }
+.check input { width: 13px; height: 13px; }
+.checklist { gap: 3px; }
+.checklist label { padding: 8px 10px; border-radius: 8px; gap: 8px; }
+.checklist strong { font-size: 11.5px; }
+.checklist p { font-size: 10.5px; margin-top: 2px; }
+.component-text strong { font-size: 11.5px; }
+.component-text p { font-size: 10.5px; margin: 1px 0 3px; }
+.component-text code { font-size: 9.5px; }
+
+.summary { grid-template-columns: 118px minmax(0, 1fr); border-radius: 10px; }
+.summary dt, .summary dd { padding: 8px 10px; font-size: 11px; }
+
+.progress-list { margin: 4px 0 16px; gap: 6px; }
+.progress-list li { font-size: 11px; gap: 8px; }
+.progress-list li .circle { width: 15px; height: 15px; font-size: 8px; }
+.bar { height: 5px; }
+
+.alert { padding: 9px 11px; margin-bottom: 10px; border-radius: 8px; }
+.alert strong { font-size: 11px; }
+.alert p { font-size: 10.5px; }
+
+.modal { width: min(380px, 100%); padding: 18px; border-radius: 14px; }
+.modal h2 { font-size: 15px; margin-bottom: 6px; }
+.modal p { font-size: 11px; margin-bottom: 10px; }
+.modal-actions { margin-top: 14px; gap: 6px; }
+
+.done-hero { margin-bottom: 14px; }
+.done-hero .status-icon { margin-bottom: 10px; }
+.dashboard-actions { gap: 6px; margin-top: 14px; }
+
+#welcome-new {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - 150px);
+}
+#welcome-new .actions { justify-content: flex-start; margin-top: 18px; }
+
+.screen[data-screen="components"] .actions,
+.screen[data-screen="review"] .actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 10px 0 2px;
+  background: linear-gradient(180deg, rgba(252, 252, 251, 0), var(--panel) 38%);
+}
