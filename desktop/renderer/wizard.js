@@ -50,12 +50,28 @@ function formatTime(value) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+function middleEllipsis(value, max = 56) {
+  const text = String(value ?? "");
+  if (text.length <= max) return text;
+  const keepEnd = Math.ceil((max - 1) / 2);
+  const keepStart = max - 1 - keepEnd;
+  return `${text.slice(0, keepStart)}…${text.slice(-keepEnd)}`;
+}
+
+let alertTimer = null;
+
 function setAlert(title, message, tone = "error") {
   $("alert-title").textContent = title;
   $("alert-text").textContent = message;
   $("alert").className = tone === "success" ? "alert success" : "alert";
   $("alert").hidden = false;
   $("alert").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  clearTimeout(alertTimer);
+  if (tone === "success") {
+    alertTimer = setTimeout(() => {
+      $("alert").hidden = true;
+    }, 3500);
+  }
 }
 
 function clearAlert() {
@@ -98,6 +114,12 @@ function addRow(list, term, value) {
   list.append(dt, dd);
 }
 
+function addPathRow(list, term, path) {
+  addRow(list, term, middleEllipsis(path, 64));
+  const dd = list.lastElementChild;
+  if (dd) dd.title = path;
+}
+
 function addListRow(container, id, meta) {
   const row = document.createElement("div");
   row.className = "row";
@@ -125,7 +147,8 @@ function renderWelcome() {
 function renderInstalled(app) {
   const installed = state.data.state;
   $("installed-version").textContent = `MEMA ${app.version}`;
-  $("installed-root").textContent = app.root;
+  $("installed-root").textContent = middleEllipsis(app.root, 56);
+  $("installed-root").title = app.root;
   $("stat-plugins").textContent = String(installed.plugins.length);
   $("stat-protocols").textContent = String(installed.protocols.length);
   $("stat-mode").textContent = app.mode === "developer" ? "开发者" : "使用者";
@@ -283,7 +306,7 @@ function updateComponents() {
 function renderReview() {
   const summary = $("summary");
   summary.replaceChildren();
-  addRow(summary, "安装位置", state.root);
+  addPathRow(summary, "安装位置", state.root);
   addRow(summary, "安装类型", state.mode === "developer" ? "开发者" : "使用者");
   const selectedPlugins = installablePlugins().filter((plugin) => state.plugins.has(plugin.id));
   addRow(
@@ -356,7 +379,7 @@ function renderDone(result) {
   const summary = $("done-summary");
   summary.replaceChildren();
   addRow(summary, "版本", app.version);
-  addRow(summary, "安装位置", app.root);
+  addPathRow(summary, "安装位置", app.root);
   addRow(summary, "运行组件", `${result.plugins.length} 个`);
   addRow(summary, "开发资源", `${result.protocols.length} 个`);
 }
@@ -449,7 +472,8 @@ async function install() {
 function openUninstallModal(app) {
   return new Promise((resolve) => {
     $("modal-title").textContent = "卸载 MEMA";
-    $("modal-text").textContent = `将从以下目录删除 MEMA 程序文件：\n${app.root}\n\n安装状态与插件视图会被移除。`;
+    $("modal-text").textContent = `将从以下目录删除 MEMA 程序文件：\n${middleEllipsis(app.root, 60)}\n\n安装状态与插件视图会被移除。`;
+    $("modal-text").title = app.root;
     $("modal-keep-wrap").hidden = false;
     $("modal-keep").checked = true;
     $("modal-confirm").textContent = "卸载";
@@ -471,6 +495,7 @@ function openUninstallModal(app) {
       if (event.target === $("modal")) cancel();
     };
     const onKey = (event) => {
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === "Escape") cancel();
       if (event.key === "Enter") confirm();
     };
@@ -573,6 +598,7 @@ function bind() {
 
   $("root").addEventListener("input", scheduleProbe);
   $("root").addEventListener("keydown", (event) => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === "Enter" && state.probe) showScreen("mode");
   });
 
