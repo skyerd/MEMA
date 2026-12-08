@@ -865,10 +865,16 @@ export class WorkerTaskBridge {
       return;
     }
     if (TERMINAL_STATES.has(info.state)) {
+      // 调度器终态只证明 Host 侧任务结束，不能证明已下发 Worker 的外部副作用结果。
+      // 未下发（not-dispatched）的取消/过期仍是 known；已下发的超时、过期、取消保持 unknown。
+      const uncertain =
+        info.state === "timed-out" || info.state === "expired" || info.state === "cancelled";
+      const certainty =
+        uncertain && record.dispatchState !== "not-dispatched" ? "unknown" : "known";
       this.finish(
         record,
         info.state,
-        "known",
+        certainty,
         undefined,
         errorView(terminalError(info.state, `Task ${info.state} before dispatch`, {
           taskId: record.taskId
