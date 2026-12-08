@@ -15,6 +15,8 @@ npm run demo
 npm run shell
 ```
 
+Windows 也可以直接双击仓库根目录的 `MEMA.cmd`：启动器会检查 Node 版本、按需安装依赖、选择空闲端口（默认 4173）并打开浏览器。它运行同一个参考 Shell 的 demo 模式，属于演示/开发入口，不是 Windows 生产支持；Managed 模式与 Local API 仍只支持 Linux/WSL2。
+
 参考宿主默认监听 `http://127.0.0.1:4173`：
 
 - `/setup.html`：安装应用与协议；

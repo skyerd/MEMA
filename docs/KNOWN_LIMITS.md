@@ -10,7 +10,7 @@
 | 远程市场、账号与密钥托管 | 未实现 | 本地签名包 + TrustStore + RevocationList |
 | 真实 Provider、设备与旧宿主兼容 | 没有真实环境验收 | 使用模块级适配器和显式 Not Run 证据 |
 | 硬实时、持久闹钟、崩溃任务续跑 | 不提供 | 当前 Trigger 仅是进程内调度 |
-| Windows 原生运行 | 按路线 A 明确不支持：Local API 依赖 Unix socket，POSIX 权限位与目录 fsync 语义不同 | 使用 WSL2 或 Linux；Windows 原生只保留平台无关能力 |
+| Windows 原生运行 | 按路线 A 明确不支持：Local API 依赖 Unix socket，POSIX 权限位与目录 fsync 语义不同 | 使用 WSL2 或 Linux；`MEMA.cmd` 仅提供 demo 启动壳 |
 
 ## 声明式资源
 

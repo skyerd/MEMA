@@ -41,6 +41,7 @@
 | `apps/cli/src/base-packages.ts` | 宿主内置包注册：spec / runtime / 领域插件，按拓扑序进 Kernel 并激活 | 插件实现走白名单；清单在 `contracts/v1/base/`，代码在 `packages/domains/`，两处必须同步 |
 | `packages/domains/` | 宿主自带领域插件（当前：`tasks`），用 `context.storage` 持久化 | 只暴露声明式可组合的 tool/resource/event；不引入第三方代码；数据结构变更视为契约变更 |
 | `apps/shell/public/` | 零依赖参考界面、声明式 Slot 渲染、表单和 SSE 刷新 | 不注入插件脚本，不暴露宿主对象；变更需要浏览器验收 |
+| `MEMA.cmd` / `scripts/launch-windows.ps1` | Windows 双击启动参考 Shell（demo 模式） | 仅启动壳；不改变平台支持口径，不得包装成 Windows 生产支持 |
 | `examples/` | Spec Pack、Runtime、插件、Catalog/Profile、签名发布和 AI 声明式夹具 | 使用合成数据；示例不得包含私钥、生产凭证或误导性生产承诺 |
 | `tests/` | 当前全量 `node:test` 回归、对抗和端到端模块测试 | `npm test` 只展开 `tests/*.test.ts`；正向、负向、故障语义都要覆盖 |
 | `scripts/copy-assets.mjs` | 构建后复制 Schema、Worker bootstrap、领域插件与 Shell 静态资产到 `dist/` | `dist` 是生成物，不是源码真相源 |

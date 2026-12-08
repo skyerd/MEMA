@@ -10,6 +10,25 @@ npm run shell
 
 默认地址：`http://127.0.0.1:4173`
 
+## Windows 启动器
+
+在 Windows 上可直接双击仓库根目录的 `MEMA.cmd`，或执行：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\launch-windows.ps1
+```
+
+行为：
+
+- 检查 Node.js `>= 22.11.0`；
+- `node_modules` 缺失时执行 `npm ci`；
+- 从 4173 起选择空闲回环端口；
+- 启动 demo 模式参考宿主并打开默认浏览器；
+- 关闭窗口或 Ctrl+C 时终止宿主进程树。
+
+`-Check` 只做环境自检并输出端口，不启动服务；`-NoBrowser` 启动但不打开浏览器。
+这是 Windows 演示/开发入口，不是 Windows 原生生产支持；Local API、命名管道与受管 Shell 仍只支持 Linux/WSL2。
+
 ## 设计边界
 
 - Shell 不直接访问插件对象；
