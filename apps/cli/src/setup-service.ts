@@ -61,6 +61,11 @@ export interface InstallOptions {
   onProgress?: (stage: string) => void;
 }
 
+export interface UninstallOptions {
+  /** 保留安装根下的 data/，并写入可再次安装的墓碑清单。 */
+  keepData?: boolean;
+}
+
 export interface SetupServiceOptions {
   homeDir?: string;
   sourceRoot?: string;
@@ -296,13 +301,28 @@ export class SetupService {
     }
   }
 
-  async uninstallApp(): Promise<SetupState> {
+  async uninstallApp(options: UninstallOptions = {}): Promise<SetupState> {
     const state = await this.readState();
     if (!state.app) return state;
     const root = state.app.root;
     // 只删带 MEMA 安装清单的目录，避免用户改名后误删其他内容。
     if (await exists(join(root, ".mema", "install.json"))) {
-      await rm(root, { recursive: true, force: true });
+      if (options.keepData) {
+        // 保留 data/，其余内容删除；写入 app=null 的墓碑清单，让同一路径仍可被 probe 接受。
+        for (const entry of await readdir(root)) {
+          if (entry === "data") continue;
+          await rm(join(root, entry), { recursive: true, force: true });
+        }
+        await mkdir(join(root, ".mema"), { recursive: true });
+        const tombstone = emptyState();
+        await writeFile(
+          join(root, ".mema", "install.json"),
+          `${JSON.stringify(tombstone, null, 2)}\n`,
+          "utf8"
+        );
+      } else {
+        await rm(root, { recursive: true, force: true });
+      }
     }
     const next = emptyState();
     await this.writeState(next);

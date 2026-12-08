@@ -572,8 +572,8 @@ export async function startReferenceShell(
       }
 
       if (setup && pathname === "/api/setup/uninstall" && request.method === "POST") {
-        await readJsonRequest(request);
-        sendJson(response, 200, await setup.uninstallApp());
+        const body = await readJsonRequest(request);
+        sendJson(response, 200, await setup.uninstallApp({ keepData: body.keepData === true }));
         return;
       }
 

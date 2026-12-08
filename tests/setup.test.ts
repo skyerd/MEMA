@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -117,6 +117,13 @@ test("使用者模式只落声明式插件，并写出工作区与安装清单",
       }
     );
     assert.equal(second.app?.root, target);
+
+    await mkdir(join(target, "data"), { recursive: true });
+    const removed = await service.uninstallApp({ keepData: true });
+    assert.equal(removed.app, null);
+    assert.equal((await stat(join(target, "data"))).isDirectory(), true);
+    assert.equal((await stat(join(target, ".mema", "install.json"))).isFile(), true);
+    assert.equal((await service.probe(target)).ok, true);
   });
 });
 

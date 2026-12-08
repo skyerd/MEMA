@@ -24,7 +24,7 @@ npm --prefix desktop install
 npm run desktop
 ```
 
-它打开 Electron 原生安装窗口，按欢迎、许可、位置、类型、组件、确认、进度、完成走完整流程，复用 `apps/cli/src/setup-service.ts`。`desktop/` 有独立依赖，不进入根目录 `npm ci` 或核心 CI；当前是开发/演示入口，尚未打包签名。
+它打开 Electron 原生安装窗口，按概览、许可、位置、类型、组件、确认、进度、完成走完整流程，复用 `apps/cli/src/setup-service.ts`。安装后可在概览查看插件与协议、打开目录、修复、重新安装、卸载（默认保留 `data/`），并可打开参考工作台。`desktop/` 有独立依赖，不进入根目录 `npm ci` 或核心 CI；当前是开发/演示入口，尚未打包签名。
 
 参考宿主默认监听 `http://127.0.0.1:4173`：
 

@@ -1,6 +1,16 @@
 const api = window.mema;
 
 const STEPS = ["welcome", "license", "location", "mode", "components", "review", "progress", "done"];
+const STEP_TITLES = {
+  welcome: "概览",
+  license: "许可协议",
+  location: "安装位置",
+  mode: "安装类型",
+  components: "组件",
+  review: "确认安装",
+  progress: "正在安装",
+  done: "安装完成"
+};
 const STAGES = ["校验安装位置", "创建工作区", "安装声明式插件", "复制协议文件", "写入安装清单"];
 
 const state = {
@@ -28,14 +38,34 @@ function cleanError(error) {
     .replace(/^Error:\s*/, "");
 }
 
-function setAlert(title, message) {
+function currentApp() {
+  return state.data && state.data.state ? state.data.state.app : null;
+}
+
+function formatTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const pad = (number) => String(number).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function setAlert(title, message, tone = "error") {
   $("alert-title").textContent = title;
   $("alert-text").textContent = message;
+  $("alert").className = tone === "success" ? "alert success" : "alert";
   $("alert").hidden = false;
+  $("alert").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 function clearAlert() {
   $("alert").hidden = true;
+}
+
+function setTopbarStatus() {
+  const installed = Boolean(currentApp());
+  const status = $("topbar-status");
+  status.textContent = installed ? "已安装" : "未安装";
+  status.classList.toggle("installed", installed);
 }
 
 function showScreen(name) {
@@ -45,12 +75,16 @@ function showScreen(name) {
     section.hidden = section.dataset.screen !== name;
   }
   const index = STEPS.indexOf(name);
-  for (const item of document.querySelectorAll("#steps li")) {
+  for (const item of document.querySelectorAll(".step")) {
     const itemIndex = STEPS.indexOf(item.dataset.step);
     item.classList.toggle("active", itemIndex === index);
     item.classList.toggle("done", itemIndex >= 0 && itemIndex < index);
     item.classList.toggle("future", itemIndex > index);
   }
+  $("topbar-title").textContent = STEP_TITLES[name] || "概览";
+  setTopbarStatus();
+  if (name === "welcome") renderWelcome();
+  if (name === "review") renderReview();
   const focusable = document.querySelector(`.screen[data-screen="${name}"] .btn:not(:disabled)`);
   if (focusable) focusable.focus({ preventScroll: true });
 }
@@ -63,15 +97,68 @@ function addRow(list, term, value) {
   list.append(dt, dd);
 }
 
-function renderExisting(app) {
-  $("existing").hidden = false;
-  $("existing-version").textContent = `已安装 MEMA ${app.version}`;
-  $("existing-root").textContent = app.root;
-  $("btn-start").textContent = "重新安装";
+function addListRow(container, id, meta) {
+  const row = document.createElement("div");
+  row.className = "row";
+  const code = document.createElement("code");
+  code.textContent = id;
+  const span = document.createElement("span");
+  span.className = "row-meta";
+  span.textContent = meta;
+  row.append(code, span);
+  container.append(row);
 }
 
 function installablePlugins() {
   return state.data.availablePlugins.filter((plugin) => plugin.declarative);
+}
+
+function renderWelcome() {
+  const app = currentApp();
+  $("welcome-new").hidden = Boolean(app);
+  $("welcome-installed").hidden = !app;
+  if (!app) return;
+  renderInstalled(app);
+}
+
+function renderInstalled(app) {
+  const installed = state.data.state;
+  $("installed-version").textContent = `MEMA ${app.version}`;
+  $("installed-root").textContent = app.root;
+  $("stat-plugins").textContent = String(installed.plugins.length);
+  $("stat-protocols").textContent = String(installed.protocols.length);
+  $("stat-mode").textContent = app.mode === "developer" ? "开发者" : "使用者";
+  $("stat-mode-note").textContent = app.mode === "developer" ? "含协议与 Schema" : "仅声明式插件";
+  $("stat-time").textContent = formatTime(app.installedAt);
+  $("stat-time").className = "text";
+
+  $("installed-plugin-count").textContent = `${installed.plugins.length} 个`;
+  const plugins = $("installed-plugins");
+  plugins.replaceChildren();
+  if (installed.plugins.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "没有已安装的插件。";
+    plugins.append(empty);
+  } else {
+    for (const plugin of installed.plugins) {
+      addListRow(plugins, plugin.id, `v${plugin.version} · ${plugin.declarative ? "声明式" : "本地"}`);
+    }
+  }
+
+  $("installed-protocol-count").textContent = `${installed.protocols.length} 个`;
+  const protocols = $("installed-protocols");
+  protocols.replaceChildren();
+  if (installed.protocols.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "未安装协议与 Schema。";
+    protocols.append(empty);
+  } else {
+    for (const protocol of installed.protocols) {
+      addListRow(protocols, protocol.id, protocol.name);
+    }
+  }
 }
 
 function renderProtocols() {
@@ -104,23 +191,16 @@ function renderProtocols() {
 function renderPlugins() {
   const list = $("plugins");
   list.replaceChildren();
-  const installable = installablePlugins();
-  $("plugin-count").textContent = `${installable.length} 个`;
-  for (const plugin of installable) {
-    const row = document.createElement("div");
-    row.className = "plugin-row";
-    const code = document.createElement("code");
-    code.textContent = plugin.id;
-    const meta = document.createElement("span");
-    meta.textContent = `v${plugin.version} · 声明式`;
-    row.append(code, meta);
-    list.append(row);
+  const plugins = installablePlugins();
+  $("plugin-count").textContent = `${plugins.length} 个`;
+  for (const plugin of plugins) {
+    addListRow(list, plugin.id, `v${plugin.version} · 声明式`);
   }
-  const skipped = state.data.availablePlugins.length - installable.length;
+  const skipped = state.data.availablePlugins.length - plugins.length;
   if (skipped > 0) {
     const note = document.createElement("p");
     note.className = "hint";
-    note.textContent = `另有 ${skipped} 个非声明式插件不会由安装向导自动写入。`;
+    note.textContent = `另有 ${skipped} 个非声明式插件不会由安装程序自动写入。`;
     list.append(note);
   }
 }
@@ -163,8 +243,9 @@ function resetProgress() {
     item.append(circle, text);
     list.append(item);
   }
-  $("progress-list").firstElementChild?.classList.add("active");
+  list.firstElementChild?.classList.add("active");
   $("bar-fill").style.width = "0%";
+  $("progress-current").textContent = "准备写入…";
 }
 
 function advanceProgress(stage) {
@@ -176,6 +257,7 @@ function advanceProgress(stage) {
     item.classList.toggle("active", itemIndex === index + 1);
   });
   $("bar-fill").style.width = `${((index + 1) / STAGES.length) * 100}%`;
+  $("progress-current").textContent = index + 1 < STAGES.length ? `已完成：${stage}` : "正在写入安装清单…";
 }
 
 function completeProgress() {
@@ -184,6 +266,7 @@ function completeProgress() {
     item.classList.add("done");
   }
   $("bar-fill").style.width = "100%";
+  $("progress-current").textContent = "安装完成";
 }
 
 function renderDone(result) {
@@ -259,6 +342,8 @@ async function install() {
     await delay(420);
     renderDone(result);
     showScreen("done");
+    state.data = await api.describe();
+    setTopbarStatus();
   } catch (error) {
     setAlert("安装失败", cleanError(error));
     showScreen("review");
@@ -268,15 +353,105 @@ async function install() {
   }
 }
 
+function openUninstallModal(app) {
+  return new Promise((resolve) => {
+    $("modal-title").textContent = "卸载 MEMA";
+    $("modal-text").textContent = `将从以下目录删除 MEMA 程序文件：\n${app.root}\n\n安装状态与插件视图会被移除。`;
+    $("modal-keep-wrap").hidden = false;
+    $("modal-keep").checked = true;
+    $("modal-confirm").textContent = "卸载";
+    $("modal-confirm").className = "btn danger";
+    $("modal").hidden = false;
+    $("modal-confirm").focus();
+
+    const finish = (value) => {
+      $("modal").hidden = true;
+      $("modal-cancel").removeEventListener("click", cancel);
+      $("modal-confirm").removeEventListener("click", confirm);
+      $("modal").removeEventListener("click", backdrop);
+      document.removeEventListener("keydown", onKey);
+      resolve(value);
+    };
+    const cancel = () => finish({ confirmed: false, keepData: true });
+    const confirm = () => finish({ confirmed: true, keepData: $("modal-keep").checked });
+    const backdrop = (event) => {
+      if (event.target === $("modal")) cancel();
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") cancel();
+      if (event.key === "Enter") confirm();
+    };
+    $("modal-cancel").addEventListener("click", cancel);
+    $("modal-confirm").addEventListener("click", confirm);
+    $("modal").addEventListener("click", backdrop);
+    document.addEventListener("keydown", onKey);
+  });
+}
+
 async function uninstall() {
-  const app = state.data && state.data.state ? state.data.state.app : null;
+  const app = currentApp();
   if (!app) return;
-  if (!window.confirm(`确定卸载 MEMA？\n\n将删除安装目录：\n${app.root}`)) return;
+  const choice = await openUninstallModal(app);
+  if (!choice.confirmed) return;
   try {
-    await api.uninstall();
-    location.reload();
+    await api.uninstall({ keepData: choice.keepData });
+    state.data = await api.describe();
+    state.result = null;
+    clearAlert();
+    setAlert(
+      "卸载完成",
+      choice.keepData ? "MEMA 已卸载，data/ 已保留。" : "MEMA 已卸载，安装目录已删除。",
+      "success"
+    );
+    showScreen("welcome");
   } catch (error) {
     setAlert("卸载失败", cleanError(error));
+  }
+}
+
+async function repair() {
+  const app = currentApp();
+  if (!app) return;
+  state.root = app.root;
+  state.mode = app.mode;
+  state.data = await api.describe();
+  state.protocols = new Set((state.data.state.protocols || []).map((item) => item.id));
+  await install();
+}
+
+function beginReinstall() {
+  const app = currentApp();
+  if (!app) return;
+  state.root = app.root;
+  $("root").value = app.root;
+  showScreen("location");
+  void probe();
+}
+
+async function openInstalled() {
+  const app = currentApp() || (state.result && state.result.app);
+  if (!app) return;
+  const button = state.screen === "done" ? $("btn-done-open") : $("btn-open-app");
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = "正在启动…";
+  try {
+    await api.openInstalled(app.root);
+  } catch (error) {
+    setAlert("无法打开 MEMA", cleanError(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
+async function openFolder() {
+  const app = currentApp() || (state.result && state.result.app);
+  const target = app ? app.root : state.root;
+  try {
+    await api.openPath(target);
+  } catch (error) {
+    setAlert("无法打开目录", cleanError(error));
   }
 }
 
@@ -332,25 +507,14 @@ function bind() {
   }
 
   $("btn-install").addEventListener("click", () => void install());
-  $("btn-repair").addEventListener("click", () => {
-    const app = state.data.state.app;
-    $("root").value = app.root;
-    state.root = app.root;
-    showScreen("location");
-    void probe();
-  });
-  $("btn-uninstall").addEventListener("click", () => void uninstall());
-
-  $("btn-open-folder").addEventListener("click", async () => {
-    const target = state.result && state.result.app ? state.result.app.root : state.root;
-    try {
-      await api.openPath(target);
-    } catch (error) {
-      setAlert("无法打开目录", cleanError(error));
-    }
-  });
-
   $("btn-finish").addEventListener("click", () => api.quit());
+  $("btn-repair").addEventListener("click", () => void repair());
+  $("btn-reinstall").addEventListener("click", beginReinstall);
+  $("btn-uninstall").addEventListener("click", () => void uninstall());
+  $("btn-open-app").addEventListener("click", () => void openInstalled());
+  $("btn-done-open").addEventListener("click", () => void openInstalled());
+  $("btn-open-folder").addEventListener("click", () => void openFolder());
+  $("btn-done-folder").addEventListener("click", () => void openFolder());
 }
 
 async function init() {
@@ -370,13 +534,16 @@ async function init() {
     renderProtocols();
     renderPlugins();
     selectMode("user");
-    if (existing) renderExisting(existing);
 
     const requested = new URLSearchParams(location.search).get("screen");
+    if (requested === "uninstall" && existing) {
+      showScreen("welcome");
+      void openUninstallModal(existing);
+      return;
+    }
     if (requested && STEPS.includes(requested) && requested !== "progress" && requested !== "done") {
       if (requested === "location") await probe();
       if (requested === "components") updateComponents();
-      if (requested === "review") renderReview();
       showScreen(requested);
     } else {
       showScreen("welcome");

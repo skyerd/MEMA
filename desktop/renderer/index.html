@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <title>MEMA 安装程序</title>
     <link rel="stylesheet" href="./wizard.css" />
   </head>
   <body>
-    <div class="shell">
+    <div class="app">
       <aside class="rail">
         <div class="brand">
           <div class="mark" aria-hidden="true">M</div>
@@ -18,174 +18,263 @@
           </div>
         </div>
 
-        <ol class="steps" id="steps">
-          <li data-step="welcome"><b>1</b><span>欢迎</span></li>
-          <li data-step="license"><b>2</b><span>许可协议</span></li>
-          <li data-step="location"><b>3</b><span>安装位置</span></li>
-          <li data-step="mode"><b>4</b><span>安装类型</span></li>
-          <li data-step="components"><b>5</b><span>组件</span></li>
-          <li data-step="review"><b>6</b><span>确认</span></li>
-          <li data-step="progress"><b>7</b><span>安装</span></li>
-          <li data-step="done"><b>8</b><span>完成</span></li>
-        </ol>
+        <nav class="steps" id="steps" aria-label="安装步骤">
+          <div class="step" data-step="welcome"><b>1</b><span>概览</span></div>
+          <div class="step" data-step="license"><b>2</b><span>许可协议</span></div>
+          <div class="step" data-step="location"><b>3</b><span>安装位置</span></div>
+          <div class="step" data-step="mode"><b>4</b><span>安装类型</span></div>
+          <div class="step" data-step="components"><b>5</b><span>组件</span></div>
+          <div class="step" data-step="review"><b>6</b><span>确认</span></div>
+          <div class="step" data-step="progress"><b>7</b><span>安装</span></div>
+          <div class="step" data-step="done"><b>8</b><span>完成</span></div>
+        </nav>
+
+        <div class="rail-note">
+          <strong>本地安装</strong>
+          <p>不需要联网，所有文件写入你选择的目录；卸载时可保留插件数据。</p>
+        </div>
 
         <div class="rail-foot">
           <span id="version">v0.1.0</span>
-          <span>本地安装 · 无需联网</span>
+          <span>MEMA Installer</span>
         </div>
       </aside>
 
-      <main class="panel">
-        <div class="alert" id="alert" hidden>
-          <strong id="alert-title">操作失败</strong>
-          <p id="alert-text"></p>
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-text">
+            <span>MEMA 安装程序</span>
+            <strong id="topbar-title">概览</strong>
+          </div>
+          <span class="status-chip" id="topbar-status">未安装</span>
+        </header>
+
+        <div class="scroll">
+          <div class="alert" id="alert" hidden>
+            <strong id="alert-title">操作失败</strong>
+            <p id="alert-text"></p>
+          </div>
+
+          <section class="screen" data-screen="welcome">
+            <div id="welcome-new">
+              <p class="eyebrow">欢迎</p>
+              <h1>把 MEMA 装到这台电脑</h1>
+              <p class="lead">
+                一个模块化插件基板。安装程序会创建独立工作区、复制声明式插件，并写入可读的安装清单。
+              </p>
+
+              <div class="feature-grid">
+                <article class="feature">
+                  <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/></svg>
+                  </span>
+                  <h3>独立目录</h3>
+                  <p>安装到你选择的位置，卸载只处理带 MEMA 清单的目录。</p>
+                </article>
+                <article class="feature">
+                  <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+                  </span>
+                  <h3>声明式插件</h3>
+                  <p>只安装 JSON、Schema 与 UI 描述，不执行插件里的任意代码。</p>
+                </article>
+                <article class="feature">
+                  <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+                  </span>
+                  <h3>可修复可卸载</h3>
+                  <p>安装状态保存在本机，可随时回到这里修复、打开或卸载。</p>
+                </article>
+              </div>
+
+              <div class="actions">
+                <button class="btn primary" id="btn-start">开始安装</button>
+              </div>
+            </div>
+
+            <div id="welcome-installed" hidden>
+              <div class="status-hero">
+                <div class="status-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                </div>
+                <div class="status-main">
+                  <span class="chip">已安装</span>
+                  <h1 id="installed-version">MEMA</h1>
+                  <p class="path" id="installed-root"></p>
+                </div>
+                <button class="btn primary" id="btn-open-app">打开工作台</button>
+              </div>
+
+              <div class="stats-grid">
+                <div class="stat"><span>插件</span><strong id="stat-plugins">0</strong><small>声明式</small></div>
+                <div class="stat"><span>协议与 Schema</span><strong id="stat-protocols">0</strong><small>开发者组件</small></div>
+                <div class="stat"><span>安装类型</span><strong id="stat-mode">—</strong><small id="stat-mode-note">—</small></div>
+                <div class="stat"><span>安装时间</span><strong id="stat-time">—</strong><small>本机</small></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2>已安装插件</h2>
+                  <span class="badge" id="installed-plugin-count"></span>
+                </div>
+                <div class="list" id="installed-plugins"></div>
+              </div>
+
+              <div class="card" id="installed-protocols-card">
+                <div class="card-head">
+                  <h2>协议与 Schema</h2>
+                  <span class="badge" id="installed-protocol-count"></span>
+                </div>
+                <div class="list" id="installed-protocols"></div>
+              </div>
+
+              <div class="dashboard-actions">
+                <button class="btn ghost" id="btn-open-folder">打开安装目录</button>
+                <button class="btn secondary" id="btn-repair">修复安装</button>
+                <button class="btn danger-ghost" id="btn-uninstall">卸载</button>
+                <button class="btn secondary" id="btn-reinstall">重新安装</button>
+              </div>
+              <p class="hint">打开的是参考工作台（demo）；安装包布局的启动链仍在开发中。</p>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="license" hidden>
+            <p class="eyebrow">第 1 步</p>
+            <h1>许可协议</h1>
+            <p class="lead">MEMA 使用 MIT 许可证。继续前请阅读并同意。</p>
+            <pre class="license" id="license-text"></pre>
+            <label class="check">
+              <input type="checkbox" id="accept-license" />
+              <span>我已阅读并同意 MIT 许可协议</span>
+            </label>
+            <div class="actions">
+              <button class="btn ghost" data-back="welcome">返回</button>
+              <button class="btn primary" id="btn-license-next" disabled>继续</button>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="location" hidden>
+            <p class="eyebrow">第 2 步</p>
+            <h1>安装位置</h1>
+            <p class="lead">选择一个空目录或已有的 MEMA 安装目录。安装程序不会写入系统目录。</p>
+            <label class="field-label" for="root">目标目录</label>
+            <div class="field-row">
+              <input id="root" spellcheck="false" autocomplete="off" />
+              <button class="btn secondary" id="btn-browse">浏览…</button>
+            </div>
+            <p class="status" id="probe-status"></p>
+            <p class="hint" id="suggested"></p>
+            <div class="actions">
+              <button class="btn ghost" data-back="license">返回</button>
+              <button class="btn primary" id="btn-location-next" disabled>继续</button>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="mode" hidden>
+            <p class="eyebrow">第 3 步</p>
+            <h1>安装类型</h1>
+            <p class="lead">使用者模式只装运行所需的声明式插件；开发者模式额外提供协议、Schema 与示例。</p>
+            <div class="choices">
+              <button class="choice selected" data-mode="user">
+                <span class="choice-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M5 20c1.2-3.2 3.8-5 7-5s5.8 1.8 7 5"/></svg>
+                </span>
+                <strong>使用者</strong>
+                <p>安装后直接使用，按清单自动安装插件。</p>
+                <span class="tag">推荐</span>
+              </button>
+              <button class="choice" data-mode="developer">
+                <span class="choice-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>
+                </span>
+                <strong>开发者</strong>
+                <p>附带协议与 Schema，用于开发和调试插件。</p>
+              </button>
+            </div>
+            <div class="actions">
+              <button class="btn ghost" data-back="location">返回</button>
+              <button class="btn primary" id="btn-mode-next">继续</button>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="components" hidden>
+            <p class="eyebrow">第 4 步</p>
+            <h1>组件</h1>
+            <p class="lead" id="components-lead"></p>
+
+            <div class="card" id="protocols-card" hidden>
+              <div class="card-head"><h2>协议与 Schema</h2><span class="badge">可选</span></div>
+              <div class="checklist" id="protocols"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>将安装的插件</h2>
+                <span class="badge" id="plugin-count"></span>
+              </div>
+              <div class="list" id="plugins"></div>
+            </div>
+
+            <div class="actions">
+              <button class="btn ghost" data-back="mode">返回</button>
+              <button class="btn primary" id="btn-components-next">继续</button>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="review" hidden>
+            <p class="eyebrow">第 5 步</p>
+            <h1>确认安装</h1>
+            <p class="lead">检查下面的摘要，确认后开始写入。已有安装会被覆盖，data/ 不会被删除。</p>
+            <dl class="summary" id="summary"></dl>
+            <div class="actions">
+              <button class="btn ghost" data-back="components">返回</button>
+              <button class="btn primary" id="btn-install">开始安装</button>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="progress" hidden>
+            <p class="eyebrow">第 6 步</p>
+            <h1>正在安装</h1>
+            <p class="lead" id="progress-current">准备写入…</p>
+            <ul class="progress-list" id="progress-list"></ul>
+            <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+              <span id="bar-fill"></span>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="done" hidden>
+            <div class="done-hero">
+              <div class="status-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              </div>
+              <p class="eyebrow">完成</p>
+              <h1>MEMA 已安装</h1>
+              <p class="lead" id="done-lead"></p>
+            </div>
+            <dl class="summary" id="done-summary"></dl>
+            <div class="actions">
+              <button class="btn ghost" id="btn-done-folder">打开安装目录</button>
+              <button class="btn secondary" id="btn-finish">完成</button>
+              <button class="btn primary" id="btn-done-open">打开工作台</button>
+            </div>
+          </section>
         </div>
-
-        <section class="screen" data-screen="welcome">
-          <p class="eyebrow">欢迎</p>
-          <h1>把 MEMA 装到这台电脑</h1>
-          <p class="lead">
-            一个模块化插件基板。安装向导会创建独立工作区、复制声明式插件，并写入可读的安装清单。
-          </p>
-
-          <div class="facts">
-            <div class="fact">
-              <span class="dot" aria-hidden="true"></span>
-              <div><strong>独立目录</strong><p>所有文件写入你选择的位置，卸载只删除带 MEMA 清单的目录。</p></div>
-            </div>
-            <div class="fact">
-              <span class="dot" aria-hidden="true"></span>
-              <div><strong>声明式插件</strong><p>只安装 JSON、Schema 与 UI 描述，不执行插件里的任意代码。</p></div>
-            </div>
-            <div class="fact">
-              <span class="dot" aria-hidden="true"></span>
-              <div><strong>可修复可卸载</strong><p>安装状态保存在本机，随时可以重新运行向导修复或卸载。</p></div>
-            </div>
-          </div>
-
-          <div class="existing card" id="existing" hidden>
-            <div>
-              <p class="eyebrow">已检测到安装</p>
-              <h2 id="existing-version"></h2>
-              <p class="path" id="existing-root"></p>
-            </div>
-            <div class="existing-actions">
-              <button class="btn ghost" id="btn-uninstall">卸载</button>
-              <button class="btn secondary" id="btn-repair">修复 / 重新安装</button>
-            </div>
-          </div>
-
-          <div class="actions">
-            <button class="btn primary" id="btn-start">开始安装</button>
-          </div>
-        </section>
-
-        <section class="screen" data-screen="license" hidden>
-          <p class="eyebrow">第 1 步</p>
-          <h1>许可协议</h1>
-          <p class="lead">MEMA 使用 MIT 许可证。继续前请阅读并同意。</p>
-          <pre class="license" id="license-text"></pre>
-          <label class="check">
-            <input type="checkbox" id="accept-license" />
-            <span>我已阅读并同意 MIT 许可协议</span>
-          </label>
-          <div class="actions">
-            <button class="btn ghost" data-back="welcome">返回</button>
-            <button class="btn primary" id="btn-license-next" disabled>继续</button>
-          </div>
-        </section>
-
-        <section class="screen" data-screen="location" hidden>
-          <p class="eyebrow">第 2 步</p>
-          <h1>安装位置</h1>
-          <p class="lead">选择一个空目录或已有的 MEMA 安装目录。向导不会写入系统目录。</p>
-          <label class="field-label" for="root">目标目录</label>
-          <div class="field-row">
-            <input id="root" spellcheck="false" autocomplete="off" />
-            <button class="btn secondary" id="btn-browse">浏览…</button>
-          </div>
-          <p class="status" id="probe-status"></p>
-          <p class="hint" id="suggested"></p>
-          <div class="actions">
-            <button class="btn ghost" data-back="license">返回</button>
-            <button class="btn primary" id="btn-location-next" disabled>继续</button>
-          </div>
-        </section>
-
-        <section class="screen" data-screen="mode" hidden>
-          <p class="eyebrow">第 3 步</p>
-          <h1>安装类型</h1>
-          <p class="lead">使用者模式只装运行所需的声明式插件；开发者模式额外提供协议、Schema 与示例。</p>
-          <div class="choices">
-            <button class="choice selected" data-mode="user">
-              <strong>使用者</strong>
-              <p>安装后直接使用，按清单自动安装插件。</p>
-              <span class="tag">推荐</span>
-            </button>
-            <button class="choice" data-mode="developer">
-              <strong>开发者</strong>
-              <p>附带协议与 Schema，用于开发和调试插件。</p>
-            </button>
-          </div>
-          <div class="actions">
-            <button class="btn ghost" data-back="location">返回</button>
-            <button class="btn primary" id="btn-mode-next">继续</button>
-          </div>
-        </section>
-
-        <section class="screen" data-screen="components" hidden>
-          <p class="eyebrow">第 4 步</p>
-          <h1>组件</h1>
-          <p class="lead" id="components-lead"></p>
-
-          <div class="card" id="protocols-card" hidden>
-            <h2>协议与 Schema</h2>
-            <div class="checklist" id="protocols"></div>
-          </div>
-
-          <div class="card">
-            <h2>将安装的插件 <span class="badge" id="plugin-count"></span></h2>
-            <div class="plugin-list" id="plugins"></div>
-          </div>
-
-          <div class="actions">
-            <button class="btn ghost" data-back="mode">返回</button>
-            <button class="btn primary" id="btn-components-next">继续</button>
-          </div>
-        </section>
-
-        <section class="screen" data-screen="review" hidden>
-          <p class="eyebrow">第 5 步</p>
-          <h1>确认安装</h1>
-          <p class="lead">检查下面的摘要，确认后开始写入。</p>
-          <dl class="summary" id="summary"></dl>
-          <div class="actions">
-            <button class="btn ghost" data-back="components">返回</button>
-            <button class="btn primary" id="btn-install">开始安装</button>
-          </div>
-        </section>
-
-        <section class="screen" data-screen="progress" hidden>
-          <p class="eyebrow">第 6 步</p>
-          <h1>正在安装</h1>
-          <p class="lead">请不要关闭窗口。安装完成后会显示结果。</p>
-          <ul class="progress-list" id="progress-list"></ul>
-          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-            <span id="bar-fill"></span>
-          </div>
-        </section>
-
-        <section class="screen" data-screen="done" hidden>
-          <p class="eyebrow">完成</p>
-          <h1>MEMA 已安装</h1>
-          <p class="lead" id="done-lead"></p>
-          <dl class="summary" id="done-summary"></dl>
-          <div class="actions">
-            <button class="btn secondary" id="btn-open-folder">打开安装目录</button>
-            <button class="btn primary" id="btn-finish">完成</button>
-          </div>
-        </section>
       </main>
+    </div>
+
+    <div class="modal-backdrop" id="modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title"></h2>
+        <p id="modal-text"></p>
+        <label class="check" id="modal-keep-wrap" hidden>
+          <input type="checkbox" id="modal-keep" checked />
+          <span>保留 data/ 中的插件数据，下次可以安装到同一目录</span>
+        </label>
+        <div class="modal-actions">
+          <button class="btn ghost" id="modal-cancel">取消</button>
+          <button class="btn danger" id="modal-confirm">确认</button>
+        </div>
+      </div>
     </div>
 
     <script src="./wizard.js" type="module"></script>
