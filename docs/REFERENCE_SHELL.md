@@ -29,6 +29,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\launch-windows.ps1
 `-Check` 只做环境自检并输出端口，不启动服务；`-NoBrowser` 启动但不打开浏览器。
 这是 Windows 演示/开发入口，不是 Windows 原生生产支持；Local API、命名管道与受管 Shell 仍只支持 Linux/WSL2。
 
+## 桌面安装向导
+
+`desktop/` 是 Electron 原生安装向导，复用 `apps/cli/src/setup-service.ts` 的 describe / probe / install / uninstall，并支持分阶段进度回调。`/setup.html` 继续作为零依赖参考 Web 入口，不是最终产品形态。
+
+```bash
+npm --prefix desktop install
+npm run desktop
+```
+
+桌面向导有独立依赖，不进入根目录 `npm ci` 与 `npm run verify`；当前是开发/演示入口，尚未打包或签名。
+
 ## 设计边界
 
 - Shell 不直接访问插件对象；

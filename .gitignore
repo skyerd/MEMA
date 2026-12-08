@@ -7,3 +7,6 @@ test-artifacts/
 .DS_Store
 .mema-data/
 .mema/
+.mema-desktop/
+artifacts/
+desktop/node_modules/

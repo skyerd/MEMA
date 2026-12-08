@@ -17,6 +17,7 @@
     "screenshot": "node scripts/screenshot.mjs",
     "demo": "tsx apps/cli/src/cli.ts demo --catalog examples/catalog.local.json --profile examples/profiles/demo.profile.json",
     "shell": "tsx apps/cli/src/cli.ts shell --catalog examples/catalog.local.json --profile examples/profiles/starter.profile.json",
+    "desktop": "npm run build && npm --prefix desktop start",
     "cli": "tsx apps/cli/src/cli.ts",
     "contract:verify": "node scripts/contract-verify.mjs",
     "plugin:selftest": "tsx scripts/plugin-selftest.mts"

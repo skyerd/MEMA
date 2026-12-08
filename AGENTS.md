@@ -41,6 +41,7 @@
 | `apps/cli/src/base-packages.ts` | 宿主内置包注册：spec / runtime / 领域插件，按拓扑序进 Kernel 并激活 | 插件实现走白名单；清单在 `contracts/v1/base/`，代码在 `packages/domains/`，两处必须同步 |
 | `packages/domains/` | 宿主自带领域插件（当前：`tasks`），用 `context.storage` 持久化 | 只暴露声明式可组合的 tool/resource/event；不引入第三方代码；数据结构变更视为契约变更 |
 | `apps/shell/public/` | 零依赖参考界面、声明式 Slot 渲染、表单和 SSE 刷新 | 不注入插件脚本，不暴露宿主对象；变更需要浏览器验收 |
+| `desktop/` | Electron 桌面安装向导（第一阶段）：复用 SetupService，独立依赖 | 不进入根 `npm ci`/`verify`；不得替代真实环境验收或 Windows 生产支持 |
 | `MEMA.cmd` / `scripts/launch-windows.ps1` | Windows 双击启动参考 Shell（demo 模式） | 仅启动壳；不改变平台支持口径，不得包装成 Windows 生产支持 |
 | `examples/` | Spec Pack、Runtime、插件、Catalog/Profile、签名发布和 AI 声明式夹具 | 使用合成数据；示例不得包含私钥、生产凭证或误导性生产承诺 |
 | `tests/` | 当前全量 `node:test` 回归、对抗和端到端模块测试 | `npm test` 只展开 `tests/*.test.ts`；正向、负向、故障语义都要覆盖 |
@@ -97,6 +98,7 @@ M4 文稿中的 `packages/ai-dev/*`、完整 Web IDE、MCP/新 CLI 方法等是�
 | 构建 | `npm run build` | 编译到 `dist/` 并复制 Schema、bootstrap、Shell 资产 |
 | M1 回归 Demo | `npm run demo` | 固定使用 `examples/catalog.local.json` 和 Demo Profile |
 | 启动参考 Shell | `npm run shell` | 默认 `http://127.0.0.1:4173`，前台运行，Ctrl+C 停止；配方是 `starter.profile.json`（笔记 + 通知 + 任务） |
+| 桌面安装向导 | `npm run desktop` | 需先 `npm --prefix desktop install`；Electron 独立依赖，不参与根 `verify` |
 | 插件数据目录 | `shell --data <dir>` | 默认 `.mema-data/`，领域插件（如任务）落在此处；删除该目录等于清空任务数据 |
 | 清理再生产物 | `npm run clean` | 删 `dist/`、覆盖率、测试残留与旧截图；`-- --keep-shots` 保留截图 |
 | 重拍界面截图 | `npm run screenshot` | 先清空 `../artifacts/screenshots` 再拍当前界面，需先跑 `npm run shell` |

@@ -56,6 +56,11 @@ export interface InstallRequest {
   protocols?: string[];
 }
 
+export interface InstallOptions {
+  /** 可选进度回调，供桌面安装器等宿主展示阶段；不改变落盘顺序与事务语义。 */
+  onProgress?: (stage: string) => void;
+}
+
 export interface SetupServiceOptions {
   homeDir?: string;
   sourceRoot?: string;
@@ -216,7 +221,14 @@ export class SetupService {
     return { ok: true, path: root };
   }
 
-  async install(request: InstallRequest): Promise<SetupState> {
+  async install(request: InstallRequest, options: InstallOptions = {}): Promise<SetupState> {
+    const progress = (stage: string): void => {
+      try {
+        options.onProgress?.(stage);
+      } catch {
+        // 进度回调只用于展示，不能影响安装事务。
+      }
+    };
     const root = this.normalizeRoot(request.root);
     const mode = request.mode;
     if (mode !== "user" && mode !== "developer") {
@@ -228,6 +240,7 @@ export class SetupService {
         path: root
       });
     }
+    progress("校验安装位置");
 
     const selected = mode === "developer" ? this.selectProtocols(request.protocols ?? []) : [];
     const plugins = (await this.scanPlugins()).filter((plugin) => plugin.declarative);
@@ -237,6 +250,7 @@ export class SetupService {
       await mkdir(join(root, ".mema"), { recursive: true });
       await mkdir(join(root, "packages"), { recursive: true });
       await mkdir(join(root, "protocols"), { recursive: true });
+      progress("创建工作区");
 
       for (const plugin of plugins) {
         await cp(plugin.sourcePath, join(root, "packages", plugin.dirName), {
@@ -244,10 +258,12 @@ export class SetupService {
           filter: (source) => !source.includes(`${sep}node_modules${sep}`)
         });
       }
+      progress("安装声明式插件");
 
       for (const protocol of selected) {
         await this.copyProtocol(root, protocol);
       }
+      progress("复制协议文件");
 
       const installedAt = this.clock().toISOString();
       const state: SetupState = {
@@ -270,6 +286,7 @@ export class SetupService {
       await this.writeWorkspace(root, state);
       await writeFile(join(root, ".mema", "install.json"), `${JSON.stringify(state, null, 2)}\n`, "utf8");
       await this.writeState(state);
+      progress("写入安装清单");
       return state;
     } catch (error) {
       if (!existed) {

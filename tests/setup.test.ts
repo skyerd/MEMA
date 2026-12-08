@@ -62,7 +62,18 @@ test("相对路径、系统目录与 home 根都被拒绝", async () => {
 
 test("使用者模式只落声明式插件，并写出工作区与安装清单", async () => {
   await withTarget(async (service, _home, target) => {
-    const state = await service.install({ root: target, mode: "user" });
+    const stages: string[] = [];
+    const state = await service.install(
+      { root: target, mode: "user" },
+      { onProgress: (stage) => stages.push(stage) }
+    );
+    assert.deepEqual(stages, [
+      "校验安装位置",
+      "创建工作区",
+      "安装声明式插件",
+      "复制协议文件",
+      "写入安装清单"
+    ]);
     assert.equal(state.app?.mode, "user");
     assert.equal(state.app?.root, target);
     assert.deepEqual(
@@ -96,6 +107,16 @@ test("使用者模式只落声明式插件，并写出工作区与安装清单",
       await readFile(join(target, ".mema", "install.json"), "utf8")
     ) as { app: { root: string } };
     assert.equal(installFile.app.root, target);
+
+    const second = await service.install(
+      { root: target, mode: "user" },
+      {
+        onProgress: () => {
+          throw new Error("progress callback failure");
+        }
+      }
+    );
+    assert.equal(second.app?.root, target);
   });
 });
 

@@ -17,6 +17,15 @@ npm run shell
 
 Windows 也可以直接双击仓库根目录的 `MEMA.cmd`：启动器会检查 Node 版本、按需安装依赖、选择空闲端口（默认 4173）并打开浏览器。它运行同一个参考 Shell 的 demo 模式，属于演示/开发入口，不是 Windows 生产支持；Managed 模式与 Local API 仍只支持 Linux/WSL2。
 
+桌面安装向导（第一阶段）：
+
+```bash
+npm --prefix desktop install
+npm run desktop
+```
+
+它打开 Electron 原生安装窗口，按欢迎、许可、位置、类型、组件、确认、进度、完成走完整流程，复用 `apps/cli/src/setup-service.ts`。`desktop/` 有独立依赖，不进入根目录 `npm ci` 或核心 CI；当前是开发/演示入口，尚未打包签名。
+
 参考宿主默认监听 `http://127.0.0.1:4173`：
 
 - `/setup.html`：安装应用与协议；
